@@ -13,7 +13,7 @@ OKLADKA = ADRES + '/img/kwiat_okladka.jpg'
 
 # klucz strony: (adres PL, adres EN)
 ADRESY = {
-    'glowna': ('/', '/en/'), 'kwiat': ('/kwiat-paproci/', '/en/fern-flower/'), 'mgla': ('/za-mgla/', '/en/beyond-the-mist/'),
+    'glowna': ('/', '/en/'), 'kwiat': ('/kwiat-paproci/', '/en/fern-flower/'), 'mgla': ('/za-mgla/', '/en/the-mistvale-tales/'),
     'nowosci': ('/aktualnosci/', '/en/news/'), 'autor': ('/o-tworcy/', '/en/about/'), 'wsparcie': ('/wsparcie/', '/en/support/'),
     'kontakt': ('/kontakt/', '/en/contact/'), 'prywatnosc': ('/prywatnosc.html', '/en/privacy/'),
 }
@@ -21,7 +21,7 @@ MENU = ['kwiat', 'mgla', 'nowosci', 'autor', 'wsparcie', 'kontakt']
 NAZWY = {
     'pl': {'glowna': 'Start', 'kwiat': 'Kwiat Paproci', 'mgla': 'Za Mgłą', 'nowosci': 'Aktualności', 'autor': 'O twórcy',
            'wsparcie': 'Wsparcie', 'kontakt': 'Kontakt', 'prywatnosc': 'Polityka prywatności'},
-    'en': {'glowna': 'Home', 'kwiat': 'Fern Flower', 'mgla': 'Beyond the Mist', 'nowosci': 'News', 'autor': 'About',
+    'en': {'glowna': 'Home', 'kwiat': 'Fern Flower', 'mgla': 'The Mistvale Tales', 'nowosci': 'News', 'autor': 'About',
            'wsparcie': 'Support', 'kontakt': 'Contact', 'prywatnosc': 'Privacy policy'},
 }
 ROZMIARY = {}  # wypełniane z plików, żeby width/height były prawdziwe
@@ -162,9 +162,9 @@ T = {
             "📔 grandpa's stamp album: stamps with creatures – Domovoi, Polevik, Skrzat, Vodník, the Leshy and many more", '🤝 pacts with creatures: each helps in its own way on the farm and in the mist',
             '🏚️ a village coming back to life, with the mayor Andrzej Perapowski', "📻 grandpa's radio, his notes and recipe cards hidden in the mist"],
   zm_status="The game is being tested at home and is going through a big rebuild. The screenshots show an older test version (in Polish); the new look is on its way. Follow me on itch.io so you don't miss the release.",
-  zm_galeria=[('bogaty', "Beyond the Mist – grandpa's farm (older test version)"), ('lesniczowka', 'Beyond the Mist – forest in the mist (older test version)'),
-              ('demo', 'Beyond the Mist – the swamp and Mist-creatures (older test version)'), ('noc', 'Beyond the Mist – night at the farm (older test version)'),
-              ('chata_pelna', 'Beyond the Mist – inside the cottage (older test version)'), ('zima', 'Beyond the Mist – winter (older test version)')],
+  zm_galeria=[('bogaty', "The Mistvale Tales – grandpa's farm (older test version)"), ('lesniczowka', 'The Mistvale Tales – forest in the mist (older test version)'),
+              ('demo', 'The Mistvale Tales – the swamp and Mist-creatures (older test version)'), ('noc', 'The Mistvale Tales – night at the farm (older test version)'),
+              ('chata_pelna', 'The Mistvale Tales – inside the cottage (older test version)'), ('zima', 'The Mistvale Tales – winter (older test version)')],
   wpis_data='17.11.2026 · Fern Flower, version 2.6.8', wpis_tytul='Fixed the game reloading in the browser',
   wpis_tekst="If the browser version reloaded after a few minutes – especially on iPhone – that was my bug: every music change took more and more memory until the phone closed the tab. It's fixed now and the game uses less than half the memory it did. Your progress was saved all along, so nothing was lost.",
   wpis_dodatki="Also: no tiredness in boss fights, the game goes on after the Forest Lord (no early credits), the Wise Woman's Hut explains where herbs come from, and Firefly Dust works at night too.",
@@ -230,7 +230,7 @@ def zbuduj(j):
     pliki[u('glowna', j)] = strona('glowna', j,
         'Seboklarus – niezależne gry ze słowiańską duszą' if pl else 'Seboklarus – independent games with a Slavic soul',
         'Seboklarus – gry robione po godzinach przez tatę z Polski: darmowa słowiańska gra idle Kwiat Paproci i zapowiedź gry Za Mgłą.' if pl else
-        'Seboklarus – games made after hours by a dad from Poland: the free Slavic idle game Fern Flower and the upcoming Beyond the Mist.',
+        'Seboklarus – games made after hours by a dad from Poland: the free Slavic idle game Fern Flower and the upcoming The Mistvale Tales.',
         tresc, sch, licznik=True, hero_preload=True)
 
     # ---- Kwiat Paproci ----
@@ -265,17 +265,17 @@ def zbuduj(j):
 {galeria([(f"/img/mgla_{s}.jpg", a) for s, a in t["zm_galeria"]], "Zrzuty ze starszej wersji testowej" if pl else "Older test version screenshots")}
 <div class="przyciski"><a class="btn" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></section>'''
     pliki[u('mgla', j)] = strona('mgla', j,
-        'Za Mgłą – zapowiedź słowiańskiej gry o zagrodzie i mgle | Seboklarus' if pl else 'Beyond the Mist – upcoming Slavic farm and mist adventure | Seboklarus',
+        'Za Mgłą – zapowiedź słowiańskiej gry o zagrodzie i mgle | Seboklarus' if pl else 'The Mistvale Tales – upcoming Slavic farm and mist adventure | Seboklarus',
         'Za Mgłą – gra w produkcji: zagroda dziadka na wsi, wypady w mgłę z lampą i plecakiem, stwory z dawnych legend i klaser ze znaczkami.' if pl else
-        "Beyond the Mist – a game in development: grandpa's farm in a Polish village, trips into the mist with a lamp and a backpack, creatures from old legends and a stamp album.",
-        tresc, [gra_schema(j, 'mgla', 'Za Mgłą', 'Beyond the Mist', t['zm_opis'][:300], '/img/mgla_bogaty.jpg', False)],
+        "The Mistvale Tales – a game in development: grandpa's farm in a Polish village, trips into the mist with a lamp and a backpack, creatures from old legends and a stamp album.",
+        tresc, [gra_schema(j, 'mgla', 'Za Mgłą', 'The Mistvale Tales', t['zm_opis'][:300], '/img/mgla_bogaty.jpg', False)],
         obraz_og=ADRES + '/img/mgla_bogaty.jpg')
 
     # ---- Aktualności ----
     tresc = f'''<section class="naglowek"><h1>{n["nowosci"]}</h1><p>{"Nowości z produkcji gier Seboklarusa." if pl else "News from Seboklarus game development."}</p></section>
 <section class="sekcja">{wpis(t, "h2")}</section>'''
     pliki[u('nowosci', j)] = strona('nowosci', j, 'Aktualności – Seboklarus' if pl else 'News – Seboklarus',
-        'Aktualności z produkcji gier Kwiat Paproci i Za Mgłą: nowe wersje i poprawki.' if pl else 'News about Fern Flower and Beyond the Mist: new versions and fixes.', tresc)
+        'Aktualności z produkcji gier Kwiat Paproci i Za Mgłą: nowe wersje i poprawki.' if pl else 'News about Fern Flower and The Mistvale Tales: new versions and fixes.', tresc)
 
     # ---- O twórcy ----
     tresc = f'''<section class="naglowek"><h1>{"O twórcy" if pl else "About the creator"}</h1></section>
@@ -345,7 +345,7 @@ def strona_404():
 <main id="tresc"><section class="naglowek"><h1>Nie ma takiej strony</h1><p>Ten adres nie istnieje albo został przeniesiony.</p>
 <div class="przyciski"><a class="btn" href="/">Strona główna</a><a class="btn drugi" href="/kwiat-paproci/">Kwiat Paproci</a><a class="btn drugi" href="/za-mgla/">Za Mgłą</a></div></section>
 <section class="naglowek" lang="en"><h2>Page not found</h2><p>This address does not exist or has moved.</p>
-<div class="przyciski"><a class="btn" href="/en/">Home</a><a class="btn drugi" href="/en/fern-flower/">Fern Flower</a><a class="btn drugi" href="/en/beyond-the-mist/">Beyond the Mist</a></div></section></main>
+<div class="przyciski"><a class="btn" href="/en/">Home</a><a class="btn drugi" href="/en/fern-flower/">Fern Flower</a><a class="btn drugi" href="/en/the-mistvale-tales/">The Mistvale Tales</a></div></section></main>
 <script data-goatcounter="https://seboklarus.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
 '''
