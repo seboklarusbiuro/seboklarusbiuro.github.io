@@ -1,0 +1,105 @@
+/* Seboklarus 2.0 – wspólny wygląd (wzór: podglad.html od GPT). Stary styl.css zostaje dla ukrytych stron wspierających. */
+:root { --tlo:#141913; --karta:#20271e; --ramka:#394236; --zloto:#e2c28b; --tekst:#e9e5d8; --szary:#c1b48e; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--tlo); color: var(--tekst); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap: break-word; }
+img { max-width: 100%; height: auto; }
+a { color: var(--zloto); }
+:focus-visible { outline: 3px solid var(--zloto); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.15; color: var(--zloto); }
+h1 { font-size: clamp(34px, 6vw, 68px); margin: 12px 0; }
+h2 { font-size: clamp(26px, 4vw, 32px); margin: 0 0 14px; }
+h3 { font-size: 22px; margin: 6px 0 8px; }
+.pomin { position: absolute; left: -999px; top: 8px; background: var(--zloto); color: var(--tlo); padding: 8px 14px; z-index: 20; }
+.pomin:focus { left: 8px; }
+
+/* nagłówek i menu */
+.gora { max-width: 1180px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 20px; }
+.marka { display: flex; align-items: center; gap: 10px; color: var(--zloto); font: 700 18px Georgia, serif; letter-spacing: 3px; text-decoration: none; }
+.marka img { border-radius: 8px; }
+.gora nav { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+.gora nav a { text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+.gora nav a:hover, .gora nav a[aria-current="page"] { border-bottom-color: var(--zloto); }
+.jezyk { border: 1px solid var(--zloto); border-radius: 6px; padding: 2px 10px !important; font-weight: 700; }
+.menu-tel { display: none; }
+.menu-tel summary { cursor: pointer; color: var(--zloto); font-weight: 700; padding: 6px 12px; border: 1px solid var(--ramka); border-radius: 8px; list-style: none; }
+.menu-tel summary::-webkit-details-marker { display: none; }
+.menu-tel nav { position: absolute; right: 12px; left: 12px; margin-top: 8px; z-index: 10; flex-direction: column; gap: 4px; background: var(--karta); border: 1px solid var(--ramka); border-radius: 12px; padding: 12px 16px; }
+.menu-tel nav a { padding: 8px 0; }
+@media (max-width: 860px) { .menu-duze { display: none !important; } .menu-tel { display: block; } }
+
+main, .stopka-wnetrze { max-width: 1180px; margin: auto; }
+.sekcja { padding: 28px 20px; }
+.sekcja + .sekcja { padding-top: 12px; }
+
+/* hero */
+.hero { min-height: 490px; display: flex; align-items: center; padding: clamp(24px, 6vw, 80px); border-radius: 16px; margin: 0 20px;
+  background: linear-gradient(90deg, #141913ed, #14191330), var(--obraz, url(/img/kwiat_tlo.jpg)) center / cover; }
+.hero > div { max-width: 580px; }
+.hero p { font-size: 19px; text-shadow: 0 1px 4px #000; }
+.hero .logo { width: min(420px, 80vw); height: auto; display: block; filter: drop-shadow(0 6px 18px #000a); }
+.naglowek { padding: 36px 20px 8px; }
+.naglowek p { max-width: 760px; }
+@media (max-width: 760px) {
+  .hero { margin: 0; border-radius: 0; min-height: 420px; align-items: flex-end;
+    background-image: linear-gradient(0deg, #141913f5, #14191335), var(--obraz, url(/img/kwiat_tlo.jpg)); }
+}
+
+/* przyciski, znaczniki */
+.btn { display: inline-block; background: var(--zloto); color: var(--tlo); padding: 12px 20px; border-radius: 7px; text-decoration: none; font-weight: 700; border: 0; font-size: 17px; cursor: pointer; }
+.btn:hover { background: #f0d6a6; }
+.btn.drugi { background: transparent; color: var(--zloto); border: 1px solid var(--zloto); }
+.przyciski { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+.tag { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--szary); }
+.male { font-size: 15px; color: var(--szary); }
+
+/* karty */
+.karty { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.karta { background: var(--karta); border: 1px solid var(--ramka); border-radius: 12px; overflow: hidden; }
+.karta > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.karta > div { padding: 22px; }
+.karta.tekst { padding: 22px; }
+@media (max-width: 760px) { .karty { grid-template-columns: 1fr; } }
+.cechy { padding-left: 0; list-style: none; }
+.cechy li { margin: 6px 0; }
+
+/* zwiastun + opis */
+.pas { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: start; }
+@media (max-width: 860px) { .pas { grid-template-columns: 1fr; } }
+.film { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid var(--ramka); }
+.film img, .film iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+.film span { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; background: #141913cc; border: 2px solid var(--zloto); color: var(--zloto); font-size: 30px; display: grid; place-items: center; }
+
+/* galeria */
+.galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.galeria a { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--ramka); }
+.galeria img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+@media (max-width: 760px) { .galeria { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .galeria { grid-template-columns: 1fr; } }
+dialog { border: 1px solid var(--ramka); background: var(--tlo); padding: 0; max-width: 96vw; border-radius: 12px; }
+dialog::backdrop { background: #000c; }
+dialog img { display: block; max-height: 86vh; width: auto; }
+dialog button { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--zloto); background: var(--tlo); color: var(--zloto); font-size: 22px; cursor: pointer; }
+
+/* wpis aktualności */
+.wpis { background: var(--karta); border: 1px solid var(--ramka); border-radius: 12px; padding: 22px; max-width: 860px; }
+
+/* formularz */
+form { display: grid; gap: 14px; max-width: 640px; }
+label { display: grid; gap: 4px; font-weight: 600; }
+input, textarea { font: inherit; color: var(--tekst); background: var(--karta); border: 1px solid var(--ramka); border-radius: 8px; padding: 10px 12px; width: 100%; }
+.ukryty { position: absolute; left: -9999px; }
+.btn:disabled { opacity: .6; cursor: wait; }
+
+/* polityka EN */
+.polityka { max-width: 860px; }
+
+/* stopka */
+footer { border-top: 1px solid var(--ramka); margin-top: 40px; }
+.stopka-wnetrze { padding: 24px 20px; display: flex; gap: 14px 22px; flex-wrap: wrap; align-items: center; }
+.licznik img { display: block; }
+.menu-tel nav { align-items: flex-start; }
+.menu-tel .jezyk { margin-top: 6px; }
+.hero.hero-mgla, .hero.hero-mgla:is(*) { background: linear-gradient(#141913e0, #141913c0), url(/img/mgla_bogaty.jpg) center / cover; }
+.gora nav a.jezyk { border-bottom: 1px solid var(--zloto); }
