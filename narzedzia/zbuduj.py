@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+"""Seboklarus 2.0 – buduje gotowe strony HTML (PL i EN) do repo.
+Uruchom z katalogu repo: python3 narzedzia/zbuduj.py
+Nie rusza: styl.css, prywatnosc.html (poza dopisanymi znacznikami w <head>), app-ads.txt, .nojekyll, img/, ukrytych katalogów."""
+import json, os, re, html
+
+ADRES = 'https://seboklarusbiuro.github.io'
+WEB3FORMS = '0f99ab1b-418d-46b0-98e8-e5c37fdecfe9'  # klucz publiczny formularza (był już na stronie)
+GOOGLE = 'Zcjp9denNKvVPHLe7-bNKr_e3HJ_MmD8IqiPNc3Veao'
+ITCH, ITCH_GRA, YT = 'https://seboklarusbiuro.itch.io/', 'https://seboklarusbiuro.itch.io/kwiat-paproci', '0hru9cqCuyE'
+KAWA = 'https://buycoffee.to/seboklarus'
+OKLADKA = ADRES + '/img/kwiat_okladka.jpg'
+
+# klucz strony: (adres PL, adres EN)
+ADRESY = {
+    'glowna': ('/', '/en/'), 'kwiat': ('/kwiat-paproci/', '/en/fern-flower/'), 'mgla': ('/za-mgla/', '/en/beyond-the-mist/'),
+    'nowosci': ('/aktualnosci/', '/en/news/'), 'autor': ('/o-tworcy/', '/en/about/'), 'wsparcie': ('/wsparcie/', '/en/support/'),
+    'kontakt': ('/kontakt/', '/en/contact/'), 'prywatnosc': ('/prywatnosc.html', '/en/privacy/'),
+}
+MENU = ['kwiat', 'mgla', 'nowosci', 'autor', 'wsparcie', 'kontakt']
+NAZWY = {
+    'pl': {'glowna': 'Start', 'kwiat': 'Kwiat Paproci', 'mgla': 'Za Mgłą', 'nowosci': 'Aktualności', 'autor': 'O twórcy',
+           'wsparcie': 'Wsparcie', 'kontakt': 'Kontakt', 'prywatnosc': 'Polityka prywatności'},
+    'en': {'glowna': 'Home', 'kwiat': 'Fern Flower', 'mgla': 'Beyond the Mist', 'nowosci': 'News', 'autor': 'About',
+           'wsparcie': 'Support', 'kontakt': 'Contact', 'prywatnosc': 'Privacy policy'},
+}
+ROZMIARY = {}  # wypełniane z plików, żeby width/height były prawdziwe
+
+
+def rozmiar(plik):
+    if plik not in ROZMIARY:
+        from PIL import Image
+        ROZMIARY[plik] = Image.open(plik.lstrip('/')).size
+    return ROZMIARY[plik]
+
+
+def obraz(src, alt, lazy=True, klasa=''):
+    w, h = rozmiar(src)
+    return (f'<img src="{src}" alt="{html.escape(alt)}" width="{w}" height="{h}"'
+            + (' loading="lazy" decoding="async"' if lazy else '') + (f' class="{klasa}"' if klasa else '') + '>')
+
+
+def galeria(obrazy, etykieta):
+    a = ''.join(f'<a href="{s}">{obraz(s, alt)}</a>' for s, alt in obrazy)
+    return f'<div class="galeria">{a}</div>'
+
+
+def film(j):
+    tyt = 'Zwiastun gry Kwiat Paproci' if j == 'pl' else 'Fern Flower trailer'
+    return (f'<a class="film" href="https://www.youtube.com/watch?v={YT}" data-yt="{YT}" data-tytul="{tyt}">'
+            f'{obraz(f"/img/zwiastun_{j}.jpg", tyt + (" – obejrzyj na YouTube" if j == "pl" else " – watch on YouTube"))}'
+            '<span aria-hidden="true">▶</span></a>')
+
+
+def strona(klucz, j, tytul, opis, tresc, schema=None, obraz_og=OKLADKA, licznik=False, hero_preload=False):
+    pl_url, en_url = (ADRES + a for a in ADRESY[klucz])
+    moj = pl_url if j == 'pl' else en_url
+    drugi_j = 'en' if j == 'pl' else 'pl'
+    drugi = ADRESY[klucz][1 if j == 'pl' else 0]
+    n = NAZWY[j]
+    linki = ''.join(
+        f'<a href="{ADRESY[k][0 if j == "pl" else 1]}"' + (' aria-current="page"' if k == klucz else '') + f'>{n[k]}</a>' for k in MENU)
+    przelacz = f'<a class="jezyk" href="{drugi}" hreflang="{drugi_j}" lang="{drugi_j}">{drugi_j.upper()}</a>'
+    menu = 'Menu' if j == 'pl' else 'Menu'
+    schematy = ''.join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>\n' for s in (schema or []))
+    stopka_linki = [(ADRESY['kontakt'][j == 'en'], n['kontakt']), (ADRESY['prywatnosc'][j == 'en'], n['prywatnosc']),
+                    (ADRESY['wsparcie'][j == 'en'], n['wsparcie']), (ITCH, 'itch.io'), (f'https://www.youtube.com/watch?v={YT}', 'YouTube')]
+    stopka = ' '.join(f'<a href="{h}">{t}</a>' for h, t in stopka_linki)
+    licz = ''
+    if licznik:  # hits.sh – ten sam identyfikator co dotąd, tylko na stronie głównej PL/EN
+        etyk = 'odwiedziny' if j == 'pl' else 'visits'
+        licz = (f'<span class="licznik"><img src="https://hits.sh/seboklarusbiuro.github.io.svg?style=flat-square&amp;color=f3b33d'
+                f'&amp;labelColor=3a2e20&amp;label={etyk}" alt="{"Licznik wczytań strony" if j == "pl" else "Page view counter"}" height="20" loading="lazy"></span>')
+    return f'''<!DOCTYPE html>
+<html lang="{j}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(tytul)}</title>
+<meta name="description" content="{html.escape(opis)}">
+<meta name="author" content="Seboklarus">
+<meta name="google-site-verification" content="{GOOGLE}">
+<link rel="canonical" href="{moj}">
+<link rel="alternate" hreflang="pl" href="{pl_url}">
+<link rel="alternate" hreflang="en" href="{en_url}">
+<link rel="alternate" hreflang="x-default" href="{pl_url}">
+<link rel="icon" type="image/png" href="/img/kwiat_ikona.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seboklarus">
+<meta property="og:locale" content="{"pl_PL" if j == "pl" else "en_US"}">
+<meta property="og:title" content="{html.escape(tytul)}">
+<meta property="og:description" content="{html.escape(opis)}">
+<meta property="og:url" content="{moj}">
+<meta property="og:image" content="{obraz_og}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141913">
+{'<link rel="preload" as="image" href="/img/kwiat_tlo.jpg">' if hero_preload else ''}
+<link rel="stylesheet" href="/seboklarus.css">
+{schematy}</head>
+<body data-strona="{klucz}-{j}">
+<a class="pomin" href="#tresc">{"Przejdź do treści" if j == "pl" else "Skip to content"}</a>
+<header class="gora">
+  <a class="marka" href="{ADRESY['glowna'][j == 'en']}"><img src="/img/kwiat_ikona.png" alt="" width="36" height="36">SEBOKLARUS</a>
+  <nav class="menu-duze" aria-label="{"Menu główne" if j == "pl" else "Main menu"}">{linki}{przelacz}</nav>
+  <details class="menu-tel"><summary>{menu} ☰</summary><nav aria-label="{"Menu główne" if j == "pl" else "Main menu"}">{linki}{przelacz}</nav></details>
+</header>
+<main id="tresc">
+{tresc}
+</main>
+<footer><div class="stopka-wnetrze"><span>© 2026 Seboklarus</span>{stopka}{licz}</div></footer>
+<dialog id="powiekszenie" aria-label="{"Powiększenie" if j == "pl" else "Enlarged image"}"><img alt=""><button type="button" aria-label="{"Zamknij" if j == "pl" else "Close"}">✕</button></dialog>
+<script src="/seboklarus.js" defer></script>
+<script data-goatcounter="https://seboklarus.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
+'''
+
+
+def u(klucz, j):
+    return ADRESY[klucz][j == 'en']
+
+
+# ---------------- treści (wyłącznie z dotychczasowej strony) ----------------
+T = {
+ 'pl': dict(
+  kw_haslo='Słowiańska gra idle. Rąb zaczarowany las, odbuduj osadę, pokonaj Leszego i znajdź kwiat paproci w Noc Kupały.',
+  kw_platformy='Przeglądarka (też iPhone) · Android · Windows · Linux — bez rejestracji; wersje z itch.io są bez reklam.',
+  kw_opis='Jesteś drwalem w starej słowiańskiej puszczy. Stukasz w drzewa, celujesz w złote pole, zatrudniasz drwali, a las powoli zdradza swoje tajemnice. Gra toczy się dalej, nawet gdy ją wyłączysz – wracasz kilka razy dziennie i patrzysz, co urosło.',
+  kw_cechy=['🪓 złote ciosy z serią aż do ×6 i drwale pomocnicy', '🏡 osada, która ożywa – ludzie, zwierzęta, Kamienny Gródek',
+            '🦊 sroka, wiewiórka, lis, świetliki, burze i cztery pory roku', '🌳 kamieniołom, jagodowa polana i Pradawny Las',
+            '👹 bossowie: Leszy, Pradąb Peruna, Strażnik Korzeni', '📜 7 ksiąg opowieści z polskich i słowiańskich legend',
+            '🎵 8 utworów muzyki, które zmieniają się z miejscem'],
+  kw_galeria=[('las', 'Kwiat Paproci – złote ciosy w lesie'), ('osada', 'Kwiat Paproci – osada'), ('leszy', 'Kwiat Paproci – walka z Leszym'),
+              ('kamien', 'Kwiat Paproci – kamieniołom'), ('pradawny', 'Kwiat Paproci – Pradawny Las i Strażnik Korzeni'), ('grodek', 'Kwiat Paproci – Kamienny Gródek')],
+  zm_opis='Wnuk albo wnuczka przyjeżdża autobusem PKS do dziadka Antoniego, do zagrody na wsi Leszydół Porzędny. Dziadek zostawił stare radio, harcerski plecak, skrzynię i klaser ze znaczkami. Nad okolicą stoi dziwna mgła, a w niej obudziły się stwory z dawnych legend. Za dnia prowadzisz gospodarstwo i poznajesz wieś, a z lampą i plecakiem ruszasz w mgłę po łupy, zioła i nowych przyjaciół: stwory zawierają z Tobą przymierza, trafiają do klasera jak znaczki i pomagają w zagrodzie.',
+  zm_cechy=['🌾 zagroda dziadka: grządki, studnia, szopa, kurnik, kapliczka przy drodze', '🌫️ wypady w mgłę z lampą i plecakiem: im dłużej, tym gęściej',
+            '📔 klaser dziadka: znaczki ze stworami – Domowik, Polewik, Skrzat, Wodnik, Leszy i wielu innych', '🤝 przymierza ze stworami: każdy pomaga na swój sposób w zagrodzie i w mgle',
+            '🏚️ wieś, która wraca do życia, z sołtysem Andrzejem Perapowskim', '📻 radio dziadka, jego notatki i kartki z przepisami ukryte w mgle'],
+  zm_status='Gra jest testowana w domu i przechodzi wielką przebudowę. Zrzuty poniżej pochodzą ze starszej wersji testowej, nowy wygląd jest w drodze. Obserwuj mnie na itch.io, żeby nie przegapić premiery.',
+  zm_galeria=[('bogaty', 'Za Mgłą – zagroda dziadka (starsza wersja testowa)'), ('lesniczowka', 'Za Mgłą – las w mgle (starsza wersja testowa)'),
+              ('demo', 'Za Mgłą – bagno i Mglaki (starsza wersja testowa)'), ('noc', 'Za Mgłą – noc w zagrodzie (starsza wersja testowa)'),
+              ('chata_pelna', 'Za Mgłą – wnętrze chaty (starsza wersja testowa)'), ('zima', 'Za Mgłą – zima (starsza wersja testowa)')],
+  wpis_data='17.11.2026 · Kwiat Paproci, wersja 2.6.8', wpis_tytul='Naprawione przeładowywanie gry w przeglądarce',
+  wpis_tekst='Jeśli gra w przeglądarce po kilku minutach sama się odświeżała – szczególnie na iPhonie – to był mój błąd: każda zmiana muzyki zajmowała coraz więcej pamięci, aż telefon zamykał kartę. Już naprawione, gra zajmuje mniej niż połowę pamięci co wcześniej. Postęp się zapisywał, więc nic nie przepadło.',
+  wpis_dodatki='Do tego: bossowie bez zmęczenia, po Panu Puszczy gra idzie dalej (bez napisów końcowych), Chatka Szeptuchy wyjaśnia, skąd zioła, a Pył Świetlików działa też nocą.',
+  autor='Jestem tatą z Polski. Gry robię po godzinach, a moi synowie (13 i 11 lat) są pierwszymi testerami (i najsurowszymi krytykami). Gry powstają w silniku Godot. Grafiki robię z ChatGPT i poprawiam ręcznie, muzykę z Suno, a kod piszę razem z Claude – nie ukrywam, że pomaga mi sztuczna inteligencja. Pomysły, legendy i decyzje są nasze.',
+  wsparcie='Gra jest darmowa i taka zostanie. Jeśli Ci się spodoba, możesz dorzucić cegiełkę – każda złotówka idzie na kolejne gry.',
+  kontakt='Błąd w grze, pomysł, pytanie albo propozycja współpracy – wiadomość trafi prosto do mnie.',
+ ),
+ 'en': dict(
+  kw_haslo='A Slavic idle game. Chop an enchanted forest, rebuild the village, defeat the Leshy and find the legendary fern flower on Kupala Night.',
+  kw_platformy='Browser (iPhone too) · Android · Windows · Linux — no sign-up; the itch.io versions have no ads.',
+  kw_opis="You are a woodcutter in an old Slavic forest. Tap the trees, aim for the golden zone, hire woodcutters and slowly uncover the secrets of the woods. The game keeps going while you're away – come back a few times a day and see what has grown.",
+  kw_cechy=['🪓 golden hits with streaks up to ×6 and helpful woodcutters', '🏡 a village that comes alive – people, animals, a Stone Stronghold',
+            '🦊 magpie, squirrel, fox, fireflies, storms and four seasons', '🌳 quarry, berry glade and the Ancient Forest',
+            "👹 bosses: the Leshy, Perun's Great Oak, the Root Guardian", '📜 7 books of story from Polish and Slavic folklore',
+            '🎵 8 music tracks that change with the place'],
+  kw_galeria=[('las', 'Fern Flower – golden hits in the forest'), ('osada', 'Fern Flower – the village'), ('leszy', 'Fern Flower – fighting the Leshy'),
+              ('kamien', 'Fern Flower – stone quarry'), ('pradawny', 'Fern Flower – Ancient Forest and the Root Guardian'), ('grodek', 'Fern Flower – Stone Stronghold')],
+  zm_opis="A grandson or granddaughter arrives by bus at grandpa Antoni's farm in the Polish village of Leszydół Porzędny. Grandpa left behind an old radio, a scout backpack, a chest and a stamp album. A strange mist hangs over the land, and creatures from old legends have woken inside it. By day you run the farm and get to know the village; with a lamp and a backpack you head into the mist for loot, herbs and new friends: the creatures make pacts with you, join your album like stamps and help on the farm.",
+  zm_cechy=["🌾 grandpa's farm: garden beds, a well, a shed, a chicken coop, a wayside shrine by the road", '🌫️ trips into the mist with a lamp and a backpack: the longer you stay, the thicker it gets',
+            "📔 grandpa's stamp album: stamps with creatures – Domovoi, Polevik, Skrzat, Vodník, the Leshy and many more", '🤝 pacts with creatures: each helps in its own way on the farm and in the mist',
+            '🏚️ a village coming back to life, with the mayor Andrzej Perapowski', "📻 grandpa's radio, his notes and recipe cards hidden in the mist"],
+  zm_status="The game is being tested at home and is going through a big rebuild. The screenshots show an older test version (in Polish); the new look is on its way. Follow me on itch.io so you don't miss the release.",
+  zm_galeria=[('bogaty', "Beyond the Mist – grandpa's farm (older test version)"), ('lesniczowka', 'Beyond the Mist – forest in the mist (older test version)'),
+              ('demo', 'Beyond the Mist – the swamp and Mist-creatures (older test version)'), ('noc', 'Beyond the Mist – night at the farm (older test version)'),
+              ('chata_pelna', 'Beyond the Mist – inside the cottage (older test version)'), ('zima', 'Beyond the Mist – winter (older test version)')],
+  wpis_data='17.11.2026 · Fern Flower, version 2.6.8', wpis_tytul='Fixed the game reloading in the browser',
+  wpis_tekst="If the browser version reloaded after a few minutes – especially on iPhone – that was my bug: every music change took more and more memory until the phone closed the tab. It's fixed now and the game uses less than half the memory it did. Your progress was saved all along, so nothing was lost.",
+  wpis_dodatki="Also: no tiredness in boss fights, the game goes on after the Forest Lord (no early credits), the Wise Woman's Hut explains where herbs come from, and Firefly Dust works at night too.",
+  autor="I'm a dad from Poland. I make games after hours, and my sons (aged 13 and 11) are the first testers (and the toughest critics). The games are made in the Godot engine. Art is made with ChatGPT and edited by hand, music with Suno, and the code is written together with Claude – I'm open about using AI. The ideas, legends and decisions are ours.",
+  wsparcie='The game is free and will stay free. If you like it, you can chip in – it helps make more games.',
+  kontakt='A bug, an idea, a question or a business inquiry – your message goes straight to me.',
+ ),
+}
+
+
+def lista(el):
+    return '<ul class="cechy">' + ''.join(f'<li>{html.escape(x)}</li>' for x in el) + '</ul>'
+
+
+def wpis(t, naglowek='h3'):
+    return (f'<article class="wpis"><span class="tag">{t["wpis_data"]}</span><{naglowek}>{t["wpis_tytul"]}</{naglowek}>'
+            f'<p>{html.escape(t["wpis_tekst"])}</p><p class="male">{html.escape(t["wpis_dodatki"])}</p></article>')
+
+
+def osoba():
+    return {'@type': 'Person', 'name': 'Seboklarus', 'url': ADRES + '/', 'sameAs': [ITCH]}
+
+
+def gra_schema(j, klucz, nazwa, alt, opis, obraz, dostepna):
+    s = {'@context': 'https://schema.org', '@type': 'VideoGame', 'name': nazwa, 'alternateName': alt, 'url': ADRES + u(klucz, j),
+         'image': ADRES + obraz, 'description': opis, 'inLanguage': j, 'author': osoba()}
+    if dostepna:
+        s.update({'genre': ['Idle', 'Incremental', 'Clicker'], 'gamePlatform': ['Web browser', 'Android', 'Windows', 'Linux'],
+                  'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD', 'url': ITCH_GRA},
+                  'trailer': {'@type': 'VideoObject', 'name': 'Fern Flower – trailer', 'embedUrl': f'https://www.youtube.com/embed/{YT}',
+                              'thumbnailUrl': ADRES + f'/img/zwiastun_{j}.jpg', 'uploadDate': '2026-11-15',
+                              'description': T[j]['kw_haslo']}})
+    return s
+
+
+def zbuduj(j):
+    t, n, pl = T[j], NAZWY[j], j == 'pl'
+    kw, zm = n['kwiat'], n['mgla']
+    pliki = {}
+
+    # ---- strona główna ----
+    tresc = f'''<section class="hero" aria-labelledby="h1"><div>
+<span class="tag">{"Niezależne gry z Polski" if pl else "Independent games from Poland"}</span>
+<h1 id="h1">{"Gry z duszą słowiańską" if pl else "Games with a Slavic soul"}</h1>
+<p>{"Dawne wierzenia, tajemnicze światy i własne historie – gry robione po godzinach przez tatę z Polski." if pl else "Old beliefs, mysterious worlds and our own stories – games made after hours by a dad from Poland."}</p>
+<a class="btn" href="#gry">{"Odkryj gry" if pl else "Discover the games"}</a></div></section>
+<section class="sekcja" id="gry"><h2>{"Nasze gry" if pl else "Our games"}</h2><div class="karty">
+<article class="karta" id="kwiat">{obraz("/img/kwiat_okladka.jpg", kw)}<div><span class="tag">{"Dostępna · idle" if pl else "Available · idle"}</span>
+<h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a>
+<a class="btn drugi" href="{ITCH_GRA}">{"Zagraj za darmo na itch.io" if pl else "Play free on itch.io"}</a></div></div></article>
+<article class="karta" id="mgla">{obraz("/img/mgla_bogaty.jpg", zm + (" – zagroda dziadka (starsza wersja testowa)" if pl else " – grandpa's farm (older test version)"))}<div><span class="tag">{"W produkcji · zagroda i wypady w mgłę" if pl else "In development · farm and trips into the mist"}</span>
+<h3>{zm}</h3><p>{"Zagroda dziadka Antoniego, dziwna mgła i stwory z dawnych legend, które zawierają z Tobą przymierza." if pl else "Grandpa Antoni's farm, a strange mist and creatures from old legends who make pacts with you."}</p>
+<div class="przyciski"><a class="btn" href="{u("mgla", j)}">{"Zapowiedź gry" if pl else "Game preview"}</a><a class="btn drugi" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></div></article>
+</div></section>
+<section class="sekcja" id="aktualnosci"><h2>{"Ostatnia aktualność" if pl else "Latest news"}</h2>{wpis(t)}<p><a href="{u("nowosci", j)}">{"Wszystkie aktualności" if pl else "All news"} →</a></p></section>
+<section class="sekcja" id="autor"><h2>{"Kto to robi?" if pl else "Who makes these?"}</h2><p style="max-width:860px">{html.escape(t["autor"])}</p><p><a href="{u("autor", j)}">{n["autor"]} →</a></p></section>
+<section class="sekcja" id="kontakt"><div class="karty">
+<div class="karta tekst" id="wsparcie"><h2>{"Wesprzyj twórcę" if pl else "Support the creator"}</h2><p>{html.escape(t["wsparcie"])}</p><a class="btn" href="{u("wsparcie", j)}">{n["wsparcie"]}</a></div>
+<div class="karta tekst"><h2>{"Napisz do mnie" if pl else "Contact me"}</h2><p>{html.escape(t["kontakt"])}</p><a class="btn" href="{u("kontakt", j)}">{n["kontakt"]}</a></div>
+</div></section>'''
+    sch = [{'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Seboklarus', 'url': ADRES + u('glowna', j), 'inLanguage': j},
+           dict({'@context': 'https://schema.org'}, **osoba())]
+    pliki[u('glowna', j)] = strona('glowna', j,
+        'Seboklarus – niezależne gry ze słowiańską duszą' if pl else 'Seboklarus – independent games with a Slavic soul',
+        'Seboklarus – gry robione po godzinach przez tatę z Polski: darmowa słowiańska gra idle Kwiat Paproci i zapowiedź gry Za Mgłą.' if pl else
+        'Seboklarus – games made after hours by a dad from Poland: the free Slavic idle game Fern Flower and the upcoming Beyond the Mist.',
+        tresc, sch, licznik=True, hero_preload=True)
+
+    # ---- Kwiat Paproci ----
+    logo = obraz(f'/img/kwiat_logo_{j}.webp', '', lazy=False, klasa='logo')
+    tresc = f'''<section class="hero" aria-labelledby="h1"><div>{logo}
+<h1 id="h1">{kw}{"" if pl else " <small>(Kwiat Paproci)</small>"}</h1><p>{html.escape(t["kw_haslo"])}</p>
+<a class="btn" href="{ITCH_GRA}">▶ {"Graj za darmo na itch.io" if pl else "Play for free on itch.io"}</a>
+<p class="male">{html.escape(t["kw_platformy"])}</p></div></section>
+<section class="sekcja pas"><div>{film(j)}<p class="male">{"Zwiastun uruchomi się dopiero po kliknięciu." if pl else "The trailer loads only after you click it."}</p></div>
+<div><h2>{"O co chodzi?" if pl else "What is it?"}</h2><p>{html.escape(t["kw_opis"])}</p></div></section>
+<section class="sekcja"><h2>{"Co jest w grze" if pl else "What's in the game"}</h2>{lista(t["kw_cechy"])}</section>
+<section class="sekcja"><h2>{"Platformy" if pl else "Platforms"}</h2><p>{html.escape(t["kw_platformy"])}</p></section>
+<section class="sekcja"><h2>{"Zrzuty z gry" if pl else "Screenshots"}</h2>{galeria([(f"/img/kw_{s}_{j}.jpg", a) for s, a in t["kw_galeria"]], "Zrzuty z gry" if pl else "Screenshots")}</section>
+<section class="sekcja"><h2>{"Zagraj" if pl else "Play"}</h2><p>{html.escape(t["wsparcie"])}</p><div class="przyciski">
+<a class="btn" href="{ITCH_GRA}">▶ {"Zagraj teraz na itch.io" if pl else "Play now on itch.io"}</a><a class="btn drugi" href="{u("wsparcie", j)}">♥ {n["wsparcie"]}</a></div></section>'''
+    pliki[u('kwiat', j)] = strona('kwiat', j,
+        'Kwiat Paproci – darmowa słowiańska gra idle | Seboklarus' if pl else 'Fern Flower – free Slavic idle game | Seboklarus',
+        'Kwiat Paproci – darmowa słowiańska gra idle w przeglądarce, na Androida, Windows i Linux. Rąb zaczarowany las, odbuduj osadę, pokonaj Leszego i znajdź kwiat paproci.' if pl else
+        'Fern Flower – a free Slavic idle game for the browser, Android, Windows and Linux. Chop an enchanted forest, rebuild the village, defeat the Leshy and find the fern flower.',
+        tresc, [gra_schema(j, 'kwiat', 'Kwiat Paproci', 'Fern Flower', t['kw_haslo'], '/img/kwiat_okladka.jpg', True)], hero_preload=True)
+
+    # ---- Za Mgłą ----
+    tresc = f'''<section class="hero hero-mgla" aria-labelledby="h1"><div>
+<span class="tag">{"Zapowiedź · w produkcji" if pl else "Coming soon · in development"}</span>
+<h1 id="h1">{zm}{"" if pl else " <small>(Za Mgłą)</small>"}</h1>
+<p>{"Zagroda dziadka, dziwna mgła i stwory z dawnych legend." if pl else "Grandpa's farm, a strange mist and creatures from old legends."}</p>
+<a class="btn" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></section>
+<section class="sekcja"><h2>{"Fabuła" if pl else "Story"}</h2><p style="max-width:860px">{html.escape(t["zm_opis"])}</p></section>
+<section class="sekcja"><h2>{"Co będzie w grze" if pl else "What the game is about"}</h2>{lista(t["zm_cechy"])}</section>
+<section class="sekcja"><h2>{"Status produkcji" if pl else "Development status"}</h2><p style="max-width:860px">{html.escape(t["zm_status"])}</p></section>
+<section class="sekcja"><h2>{"Zrzuty ze starszej wersji testowej" if pl else "Screenshots from an older test version"}</h2>
+{galeria([(f"/img/mgla_{s}.jpg", a) for s, a in t["zm_galeria"]], "Zrzuty ze starszej wersji testowej" if pl else "Older test version screenshots")}
+<div class="przyciski"><a class="btn" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></section>'''
+    pliki[u('mgla', j)] = strona('mgla', j,
+        'Za Mgłą – zapowiedź słowiańskiej gry o zagrodzie i mgle | Seboklarus' if pl else 'Beyond the Mist – upcoming Slavic farm and mist adventure | Seboklarus',
+        'Za Mgłą – gra w produkcji: zagroda dziadka na wsi, wypady w mgłę z lampą i plecakiem, stwory z dawnych legend i klaser ze znaczkami.' if pl else
+        "Beyond the Mist – a game in development: grandpa's farm in a Polish village, trips into the mist with a lamp and a backpack, creatures from old legends and a stamp album.",
+        tresc, [gra_schema(j, 'mgla', 'Za Mgłą', 'Beyond the Mist', t['zm_opis'][:300], '/img/mgla_bogaty.jpg', False)],
+        obraz_og=ADRES + '/img/mgla_bogaty.jpg')
+
+    # ---- Aktualności ----
+    tresc = f'''<section class="naglowek"><h1>{n["nowosci"]}</h1><p>{"Nowości z produkcji gier Seboklarusa." if pl else "News from Seboklarus game development."}</p></section>
+<section class="sekcja">{wpis(t, "h2")}</section>'''
+    pliki[u('nowosci', j)] = strona('nowosci', j, 'Aktualności – Seboklarus' if pl else 'News – Seboklarus',
+        'Aktualności z produkcji gier Kwiat Paproci i Za Mgłą: nowe wersje i poprawki.' if pl else 'News about Fern Flower and Beyond the Mist: new versions and fixes.', tresc)
+
+    # ---- O twórcy ----
+    tresc = f'''<section class="naglowek"><h1>{"O twórcy" if pl else "About the creator"}</h1></section>
+<section class="sekcja"><h2>{"Kto to robi?" if pl else "Who makes these?"}</h2><p style="max-width:860px">{html.escape(t["autor"])}</p>
+<p><a href="{ITCH}">itch.io</a> · <a href="https://www.youtube.com/watch?v={YT}">YouTube</a> · <a href="{KAWA}">☕ {"Postaw kawę" if pl else "Buy me a coffee"}</a></p></section>'''
+    pliki[u('autor', j)] = strona('autor', j, 'O twórcy – Seboklarus' if pl else 'About – Seboklarus',
+        'Seboklarus – tata z Polski, który po godzinach robi gry w Godot razem z synami. Otwarcie o pomocy sztucznej inteligencji.' if pl else
+        'Seboklarus – a dad from Poland making games in Godot after hours with his sons. Open about using AI.', tresc,
+        [dict({'@context': 'https://schema.org'}, **osoba())])
+
+    # ---- Wsparcie ----
+    tresc = f'''<section class="naglowek"><h1>{"Wesprzyj twórcę" if pl else "Support the creator"}</h1><p>{html.escape(t["wsparcie"])}</p></section>
+<section class="sekcja"><div class="karty">
+<div class="karta tekst"><h2>itch.io</h2><p>{"Dobrowolna wpłata przy grze Kwiat Paproci." if pl else "An optional payment for Fern Flower."}</p><a class="btn" href="{ITCH_GRA}/purchase">♥ {"Wesprzyj na itch.io" if pl else "Support on itch.io"}</a></div>
+<div class="karta tekst"><h2>BuyCoffee</h2><p>{"Postaw kawę twórcy." if pl else "Buy the creator a coffee."}</p><a class="btn" href="{KAWA}">☕ {"Postaw kawę" if pl else "Buy me a coffee"}</a></div>
+</div></section>'''
+    pliki[u('wsparcie', j)] = strona('wsparcie', j, 'Wsparcie – Seboklarus' if pl else 'Support – Seboklarus',
+        'Gry Seboklarusa są darmowe. Możesz wesprzeć twórcę na itch.io albo przez BuyCoffee.' if pl else
+        "Seboklarus's games are free. You can support the creator on itch.io or via BuyCoffee.", tresc)
+
+    # ---- Kontakt ----
+    pole = lambda nazwa, etyk, typ, attr: f'<label>{etyk}<input type="{typ}" name="{nazwa}" {attr}></label>'
+    tresc = f'''<section class="naglowek"><h1>{"Napisz do mnie" if pl else "Contact me"}</h1><p>{html.escape(t["kontakt"])}</p></section>
+<section class="sekcja"><form id="formularz" action="https://api.web3forms.com/submit" method="POST">
+<input type="hidden" name="access_key" value="{WEB3FORMS}">
+<input type="hidden" name="subject" value="Wiadomość ze strony seboklarusbiuro.github.io">
+<input type="hidden" name="from_name" value="Strona Seboklarus">
+<input type="checkbox" name="botcheck" class="ukryty" tabindex="-1" autocomplete="off" aria-hidden="true">
+{pole("name", "Imię lub nick" if pl else "Name or nickname", "text", 'maxlength="80" autocomplete="name"')}
+{pole("email", "Twój e-mail (jeśli chcesz odpowiedź)" if pl else "Your e-mail (if you want a reply)", "email", 'maxlength="120" autocomplete="email"')}
+<label>{"Wiadomość" if pl else "Message"}<textarea name="message" rows="6" maxlength="4000" required></textarea></label>
+<div><button type="submit" class="btn">{"Wyślij" if pl else "Send"}</button></div>
+<p id="wynik" class="male" role="status" aria-live="polite"></p>
+</form></section>'''
+    pliki[u('kontakt', j)] = strona('kontakt', j, 'Kontakt – Seboklarus' if pl else 'Contact – Seboklarus',
+        'Napisz do Seboklarusa: błąd w grze, pomysł, pytanie albo propozycja współpracy.' if pl else
+        'Contact Seboklarus: a bug, an idea, a question or a business inquiry.', tresc)
+    return pliki
+
+
+def polityka_en():
+    src = open('prywatnosc.html', encoding='utf-8').read()
+    sekcja = re.search(r'<section id="en" lang="en">(.*?)</section>', src, re.S).group(1)
+    sekcja = sekcja.replace('<h2>Privacy Policy</h2>', '<h1>Privacy Policy – Kwiat Paproci (Fern Flower)</h1>', 1)
+    tresc = f'<section class="sekcja polityka">{sekcja}</section>'
+    return strona('prywatnosc', 'en', 'Privacy Policy – Kwiat Paproci (Fern Flower) | Seboklarus',
+                  'Privacy policy of the game Kwiat Paproci (Fern Flower) by Seboklarus: what happens to data in the browser and Android versions.', tresc)
+
+
+def prywatnosc_head():
+    """Dopisuje do starej polityki tylko znaczniki SEO w <head> – treść i deklaracje bez zmian."""
+    src = open('prywatnosc.html', encoding='utf-8').read()
+    src = re.sub(r'\n<!-- seo-2\.0 -->.*?<!-- /seo-2\.0 -->', '', src, flags=re.S)
+    dodatek = ('\n<!-- seo-2.0 -->\n<meta name="description" content="Polityka prywatności gry Kwiat Paproci (Seboklarus): co dzieje się z danymi w wersji przeglądarkowej i na Androida.">\n'
+               f'<link rel="canonical" href="{ADRES}/prywatnosc.html">\n<link rel="alternate" hreflang="pl" href="{ADRES}/prywatnosc.html">\n'
+               f'<link rel="alternate" hreflang="en" href="{ADRES}/en/privacy/">\n<link rel="alternate" hreflang="x-default" href="{ADRES}/prywatnosc.html">\n<style>a {{ overflow-wrap: anywhere; }}</style>\n<!-- /seo-2.0 -->')
+    src = src.replace('</title>', '</title>' + dodatek, 1)
+    open('prywatnosc.html', 'w', encoding='utf-8').write(src)
+
+
+def strona_404():
+    return f'''<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nie ma takiej strony / Page not found – Seboklarus</title><meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/img/kwiat_ikona.png"><link rel="stylesheet" href="/seboklarus.css"></head>
+<body><header class="gora"><a class="marka" href="/"><img src="/img/kwiat_ikona.png" alt="" width="36" height="36">SEBOKLARUS</a></header>
+<main id="tresc"><section class="naglowek"><h1>Nie ma takiej strony</h1><p>Ten adres nie istnieje albo został przeniesiony.</p>
+<div class="przyciski"><a class="btn" href="/">Strona główna</a><a class="btn drugi" href="/kwiat-paproci/">Kwiat Paproci</a><a class="btn drugi" href="/za-mgla/">Za Mgłą</a></div></section>
+<section class="naglowek" lang="en"><h2>Page not found</h2><p>This address does not exist or has moved.</p>
+<div class="przyciski"><a class="btn" href="/en/">Home</a><a class="btn drugi" href="/en/fern-flower/">Fern Flower</a><a class="btn drugi" href="/en/beyond-the-mist/">Beyond the Mist</a></div></section></main>
+<script data-goatcounter="https://seboklarus.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
+'''
+
+
+def main():
+    pliki = {**zbuduj('pl'), **zbuduj('en'), '/en/privacy/': polityka_en(), '/404.html': strona_404()}
+    for adres, tresc in pliki.items():
+        sciezka = adres.lstrip('/') + ('index.html' if adres.endswith('/') else '')
+        os.makedirs(os.path.dirname(sciezka) or '.', exist_ok=True)
+        open(sciezka, 'w', encoding='utf-8').write(tresc)
+    prywatnosc_head()
+    urls = [ADRES + a for para in ADRESY.values() for a in para]
+    open('sitemap.xml', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                                      + ''.join(f'  <url><loc>{x}</loc></url>\n' for x in urls) + '</urlset>\n')
+    print(len(pliki), 'stron +', 'sitemap', len(urls), 'adresów')
+
+
+if __name__ == '__main__':
+    main()
