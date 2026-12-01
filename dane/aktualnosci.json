@@ -1,0 +1,72 @@
+[
+ {
+  "data": "2026-12-01",
+  "link": "legendy",
+  "pl": {
+   "tytul": "Nowy dział: Legendy",
+   "tekst": "Na stronie są już pierwsze artykuły o słowiańskich wierzeniach, które zainspirowały nasze gry: kwiat paproci i Noc Kupały, Leszy – pan lasu, Domowik i duchy domu oraz Kurpie i Puszcza Biała. Wszystko opowiedziane własnymi słowami, ze źródłami.",
+   "link": "Czytaj legendy"
+  },
+  "en": {
+   "tytul": "New section: Legends",
+   "tekst": "The first articles about the Slavic beliefs that inspired our games are up: the fern flower and Kupala Night, the Leshy – lord of the forest, the Domovoi and house spirits, and the Kurpie region with the Biała Forest. All retold in our own words, with sources.",
+   "link": "Read the legends"
+  }
+ },
+ {
+  "data": "2026-12-01",
+  "link": "muzyka",
+  "pl": {
+   "tytul": "Muzyka z gier do posłuchania",
+   "tekst": "24 utwory z Kwiatu Paproci i Za Mgłą, w tym piosenki sołtysa Leszydołu. Muzyka powstała z pomocą AI (Suno) – piszemy o tym uczciwie przy utworach.",
+   "link": "Posłuchaj"
+  },
+  "en": {
+   "tytul": "Listen to the music from the games",
+   "tekst": "24 tracks from Fern Flower and The Mistvale Tales, including the village mayor's songs. The music was made with the help of AI (Suno) – we say so openly next to the tracks.",
+   "link": "Listen"
+  }
+ },
+ {
+  "data": "2026-12-01",
+  "link": "stwory",
+  "pl": {
+   "tytul": "Stwory ze słowiańskich wierzeń i nowe zrzuty z Za Mgłą",
+   "tekst": "Nowy dział Stwory: 15 stworów z gry Za Mgłą, każdy z prawdziwym podaniem i informacją, skąd pochodzi wierzenie. Na stronie Za Mgłą są też mieszkańcy wsi i zrzuty z aktualnej wersji testowej 0.9.3. A Kwiat Paproci już wkrótce także w Google Play – wersja na Androida przechodzi testy Google.",
+   "link": "Poznaj stwory"
+  },
+  "en": {
+   "tytul": "Creatures from Slavic folklore and new screenshots of The Mistvale Tales",
+   "tekst": "New Creatures section: 15 creatures from The Mistvale Tales, each with its real folk legend and where the belief comes from. The game page now also shows the villagers and screenshots from the current test version 0.9.3. And Fern Flower is coming soon to Google Play – the Android version is going through Google's testing.",
+   "link": "Meet the creatures"
+  }
+ },
+ {
+  "data": "2026-11-30",
+  "link": "glowna",
+  "pl": {
+   "tytul": "Nowa strona Seboklarusa",
+   "tekst": "Strona przeszła przebudowę: osobne podstrony dla każdej gry, wersja polska i angielska pod osobnymi adresami, szybsze ładowanie na telefonie.",
+   "link": "Strona główna"
+  },
+  "en": {
+   "tytul": "A new Seboklarus website",
+   "tekst": "The website has been rebuilt: a separate page for each game, Polish and English versions at their own addresses, and faster loading on phones.",
+   "link": "Home page"
+  }
+ },
+ {
+  "data": "2026-11-17",
+  "link": "kwiat",
+  "pl": {
+   "tytul": "Kwiat Paproci 2.6.8: naprawione przeładowywanie gry w przeglądarce",
+   "tekst": "Jeśli gra w przeglądarce po kilku minutach sama się odświeżała – szczególnie na iPhonie – to był mój błąd: każda zmiana muzyki zajmowała coraz więcej pamięci, aż telefon zamykał kartę. Już naprawione, gra zajmuje mniej niż połowę pamięci co wcześniej. Postęp się zapisywał, więc nic nie przepadło. Do tego: bossowie bez zmęczenia, po Panu Puszczy gra idzie dalej (bez napisów końcowych), Chatka Szeptuchy wyjaśnia, skąd zioła, a Pył Świetlików działa też nocą.",
+   "link": "O grze"
+  },
+  "en": {
+   "tytul": "Fern Flower 2.6.8: fixed the game reloading in the browser",
+   "tekst": "If the browser version reloaded after a few minutes – especially on iPhone – that was my bug: every music change took more and more memory until the phone closed the tab. It's fixed now and the game uses less than half the memory it did. Your progress was saved all along, so nothing was lost. Also: no tiredness in boss fights, the game goes on after the Forest Lord (no early credits), the Wise Woman's Hut explains where herbs come from, and Firefly Dust works at night too.",
+   "link": "About the game"
+  }
+ }
+]
