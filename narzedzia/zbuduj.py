@@ -34,21 +34,38 @@ def rozmiar(plik):
     return ROZMIARY[plik]
 
 
-def obraz(src, alt, lazy=True, klasa=''):
+def lekki(src, szer, fmt='webp'):
+    """Zmniejszona kopia obrazu w /img/min/ (oryginał zostaje). Tworzona tylko, gdy jej brak albo oryginał jest nowszy."""
+    from PIL import Image
+    zrodlo = src.lstrip('/')
+    cel = f"img/min/{os.path.splitext(os.path.basename(zrodlo))[0]}_{szer}.{fmt}"
+    if not os.path.exists(cel) or os.path.getmtime(cel) < os.path.getmtime(zrodlo):
+        os.makedirs('img/min', exist_ok=True)
+        im = Image.open(zrodlo)
+        im = im.convert('RGBA' if im.mode in ('RGBA', 'P', 'LA') else 'RGB')
+        if im.width > szer:
+            im = im.resize((szer, round(im.height * szer / im.width)), Image.LANCZOS)
+        im.save(cel, 'WEBP', quality=80, method=6) if fmt == 'webp' else im.save(cel, optimize=True)
+    return '/' + cel
+
+
+def obraz(src, alt, lazy=True, klasa='', szer=None):
+    if szer:
+        src = lekki(src, szer)
     w, h = rozmiar(src)
     return (f'<img src="{src}" alt="{html.escape(alt)}" width="{w}" height="{h}"'
             + (' loading="lazy" decoding="async"' if lazy else '') + (f' class="{klasa}"' if klasa else '') + '>')
 
 
 def galeria(obrazy, etykieta):
-    a = ''.join(f'<a href="{s}">{obraz(s, alt)}</a>' for s, alt in obrazy)
+    a = ''.join(f'<a href="{s}">{obraz(s, alt, szer=640)}</a>' for s, alt in obrazy)
     return f'<div class="galeria">{a}</div>'
 
 
 def film(j):
     tyt = 'Zwiastun gry Kwiat Paproci' if j == 'pl' else 'Fern Flower trailer'
     return (f'<a class="film" href="https://www.youtube.com/watch?v={YT}" data-yt="{YT}" data-tytul="{tyt}">'
-            f'{obraz(f"/img/zwiastun_{j}.jpg", tyt + (" – obejrzyj na YouTube" if j == "pl" else " – watch on YouTube"))}'
+            f'{obraz(f"/img/zwiastun_{j}.jpg", tyt + (" – obejrzyj na YouTube" if j == "pl" else " – watch on YouTube"), szer=800)}'
             '<span aria-hidden="true">▶</span></a>')
 
 
@@ -84,7 +101,7 @@ def strona(klucz, j, tytul, opis, tresc, schema=None, obraz_og=OKLADKA, licznik=
 <link rel="alternate" hreflang="pl" href="{pl_url}">
 <link rel="alternate" hreflang="en" href="{en_url}">
 <link rel="alternate" hreflang="x-default" href="{pl_url}">
-<link rel="icon" type="image/png" href="/img/kwiat_ikona.png">
+<link rel="icon" type="image/png" href="/img/min/kwiat_ikona_72.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Seboklarus">
 <meta property="og:locale" content="{"pl_PL" if j == "pl" else "en_US"}">
@@ -94,13 +111,13 @@ def strona(klucz, j, tytul, opis, tresc, schema=None, obraz_og=OKLADKA, licznik=
 <meta property="og:image" content="{obraz_og}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#141913">
-{'<link rel="preload" as="image" href="/img/kwiat_tlo.jpg">' if hero_preload else ''}
+{'<link rel="preload" as="image" href="/img/min/kwiat_tlo_960.webp" media="(max-width: 760px)"><link rel="preload" as="image" href="/img/min/kwiat_tlo_1920.webp" media="(min-width: 761px)">' if hero_preload else ''}
 <link rel="stylesheet" href="/seboklarus.css">
 {schematy}</head>
 <body data-strona="{klucz}-{j}">
 <a class="pomin" href="#tresc">{"Przejdź do treści" if j == "pl" else "Skip to content"}</a>
 <header class="gora">
-  <a class="marka" href="{ADRESY['glowna'][j == 'en']}"><img src="/img/kwiat_ikona.png" alt="" width="36" height="36">SEBOKLARUS</a>
+  <a class="marka" href="{ADRESY['glowna'][j == 'en']}"><img src="/img/min/kwiat_ikona_72.png" alt="" width="36" height="36">SEBOKLARUS</a>
   <nav class="menu-duze" aria-label="{"Menu główne" if j == "pl" else "Main menu"}">{linki}{przelacz}</nav>
   <details class="menu-tel"><summary>{menu} ☰</summary><nav aria-label="{"Menu główne" if j == "pl" else "Main menu"}">{linki}{przelacz}</nav></details>
 </header>
@@ -212,10 +229,10 @@ def zbuduj(j):
 <p>{"Dawne wierzenia, tajemnicze światy i własne historie – gry robione po godzinach przez tatę z Polski." if pl else "Old beliefs, mysterious worlds and our own stories – games made after hours by a dad from Poland."}</p>
 <a class="btn" href="#gry">{"Odkryj gry" if pl else "Discover the games"}</a></div></section>
 <section class="sekcja" id="gry"><h2>{"Nasze gry" if pl else "Our games"}</h2><div class="karty">
-<article class="karta" id="kwiat">{obraz("/img/kwiat_okladka.jpg", kw)}<div><span class="tag">{"Dostępna · idle" if pl else "Available · idle"}</span>
+<article class="karta" id="kwiat">{obraz("/img/kwiat_okladka.jpg", kw, szer=800)}<div><span class="tag">{"Dostępna · idle" if pl else "Available · idle"}</span>
 <h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a>
 <a class="btn drugi" href="{ITCH_GRA}">{"Zagraj za darmo na itch.io" if pl else "Play free on itch.io"}</a></div></div></article>
-<article class="karta" id="mgla">{obraz("/img/mgla_bogaty.jpg", zm + (" – zagroda dziadka (starsza wersja testowa)" if pl else " – grandpa's farm (older test version)"))}<div><span class="tag">{"W produkcji · zagroda i wypady w mgłę" if pl else "In development · farm and trips into the mist"}</span>
+<article class="karta" id="mgla">{obraz("/img/mgla_bogaty.jpg", zm + (" – zagroda dziadka (starsza wersja testowa)" if pl else " – grandpa's farm (older test version)"), szer=800)}<div><span class="tag">{"W produkcji · zagroda i wypady w mgłę" if pl else "In development · farm and trips into the mist"}</span>
 <h3>{zm}</h3><p>{"Zagroda dziadka Antoniego, dziwna mgła i stwory z dawnych legend, które zawierają z Tobą przymierza." if pl else "Grandpa Antoni's farm, a strange mist and creatures from old legends who make pacts with you."}</p>
 <div class="przyciski"><a class="btn" href="{u("mgla", j)}">{"Zapowiedź gry" if pl else "Game preview"}</a><a class="btn drugi" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></div></article>
 </div></section>
@@ -340,8 +357,8 @@ def strona_404():
     return f'''<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nie ma takiej strony / Page not found – Seboklarus</title><meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="/img/kwiat_ikona.png"><link rel="stylesheet" href="/seboklarus.css"></head>
-<body><header class="gora"><a class="marka" href="/"><img src="/img/kwiat_ikona.png" alt="" width="36" height="36">SEBOKLARUS</a></header>
+<link rel="icon" type="image/png" href="/img/min/kwiat_ikona_72.png"><link rel="stylesheet" href="/seboklarus.css"></head>
+<body><header class="gora"><a class="marka" href="/"><img src="/img/min/kwiat_ikona_72.png" alt="" width="36" height="36">SEBOKLARUS</a></header>
 <main id="tresc"><section class="naglowek"><h1>Nie ma takiej strony</h1><p>Ten adres nie istnieje albo został przeniesiony.</p>
 <div class="przyciski"><a class="btn" href="/">Strona główna</a><a class="btn drugi" href="/kwiat-paproci/">Kwiat Paproci</a><a class="btn drugi" href="/za-mgla/">Za Mgłą</a></div></section>
 <section class="naglowek" lang="en"><h2>Page not found</h2><p>This address does not exist or has moved.</p>
@@ -352,6 +369,10 @@ def strona_404():
 
 
 def main():
+    # kopie używane wprost w HTML/CSS (ikona, tła hero)
+    lekki('/img/kwiat_ikona.png', 72, 'png')
+    for plik in ('/img/kwiat_tlo.jpg', '/img/mgla_bogaty.jpg'):
+        lekki(plik, 960); lekki(plik, 1920)
     pliki = {**zbuduj('pl'), **zbuduj('en'), '/en/privacy/': polityka_en(), '/404.html': strona_404()}
     for adres, tresc in pliki.items():
         sciezka = adres.lstrip('/') + ('index.html' if adres.endswith('/') else '')
