@@ -101,6 +101,15 @@ footer { border-top: 1px solid var(--ramka); margin-top: 40px; }
 .licznik img { display: block; }
 .menu-tel nav { align-items: flex-start; }
 .menu-tel .jezyk { margin-top: 6px; }
-.hero.hero-mgla, .hero.hero-mgla:is(*) { background: linear-gradient(#141913e0, #141913c0), url(/img/min/mgla_bogaty_1920.webp) center / cover; }
-@media (max-width: 760px) { .hero.hero-mgla, .hero.hero-mgla:is(*) { background-image: linear-gradient(#141913e0, #141913c0), url(/img/min/mgla_bogaty_960.webp); } }
+.hero.hero-mgla, .hero.hero-mgla:is(*) { background: linear-gradient(90deg, #141913e6, #14191340), url(/img/min/mgla_start_1920.webp) center / cover; }
+@media (max-width: 760px) { .hero.hero-mgla, .hero.hero-mgla:is(*) { background-image: linear-gradient(0deg, #141913f5, #14191335), url(/img/min/mgla_start_960.webp); } }
 .gora nav a.jezyk { border-bottom: 1px solid var(--zloto); }
+
+.okruszki { font-size: 14px; color: var(--szary); margin-bottom: 10px; }
+.stwor-glowa { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: center; }
+.stwor-glowa img { background: var(--karta); border: 1px solid var(--ramka); border-radius: 12px; }
+@media (max-width: 600px) { .stwor-glowa { grid-template-columns: 1fr; } .stwor-glowa img { max-width: 240px; } }
+.karty.stwory { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.karta.stwor { text-decoration: none; color: var(--tekst); }
+.karta.stwor > img { aspect-ratio: 1; object-fit: contain; background: #2a3227; }
+.karta.stwor > div { padding: 12px 14px; }
