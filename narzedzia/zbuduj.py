@@ -16,13 +16,19 @@ ADRESY = {
     'glowna': ('/', '/en/'), 'kwiat': ('/kwiat-paproci/', '/en/fern-flower/'), 'mgla': ('/za-mgla/', '/en/the-mistvale-tales/'),
     'nowosci': ('/aktualnosci/', '/en/news/'), 'autor': ('/o-tworcy/', '/en/about/'), 'wsparcie': ('/wsparcie/', '/en/support/'),
     'kontakt': ('/kontakt/', '/en/contact/'), 'prywatnosc': ('/prywatnosc.html', '/en/privacy/'),
+    'stwory': ('/stwory/', '/en/creatures/'),
 }
-MENU = ['kwiat', 'mgla', 'nowosci', 'autor', 'wsparcie', 'kontakt']
+STWORY = json.load(open('dane/stwory_za_mgla.json', encoding='utf-8'))  # z klasera gry Za Mgłą (zatwierdzone teksty)
+SLUG = {'ogniki': ('bledne-ogniki', 'will-o-the-wisps')}
+for _k, _v in STWORY.items():
+    _pl, _en = SLUG.get(_k, (_k, re.sub(r'[^a-z]+', '-', _v['nazwa_en'].lower()).strip('-')))
+    ADRESY['stwor_' + _k] = (f'/stwory/{_pl}/', f'/en/creatures/{_en}/')
+MENU = ['kwiat', 'mgla', 'stwory', 'nowosci', 'autor', 'wsparcie', 'kontakt']
 NAZWY = {
     'pl': {'glowna': 'Start', 'kwiat': 'Kwiat Paproci', 'mgla': 'Za Mgłą', 'nowosci': 'Aktualności', 'autor': 'O twórcy',
-           'wsparcie': 'Wsparcie', 'kontakt': 'Kontakt', 'prywatnosc': 'Polityka prywatności'},
+           'wsparcie': 'Wsparcie', 'kontakt': 'Kontakt', 'stwory': 'Stwory', 'prywatnosc': 'Polityka prywatności'},
     'en': {'glowna': 'Home', 'kwiat': 'Fern Flower', 'mgla': 'The Mistvale Tales', 'nowosci': 'News', 'autor': 'About',
-           'wsparcie': 'Support', 'kontakt': 'Contact', 'prywatnosc': 'Privacy policy'},
+           'wsparcie': 'Support', 'kontakt': 'Contact', 'stwory': 'Creatures', 'prywatnosc': 'Privacy policy'},
 }
 ROZMIARY = {}  # wypełniane z plików, żeby width/height były prawdziwe
 
@@ -69,19 +75,19 @@ def film(j):
             '<span aria-hidden="true">▶</span></a>')
 
 
-def strona(klucz, j, tytul, opis, tresc, schema=None, obraz_og=OKLADKA, licznik=False, hero_preload=False):
+def strona(klucz, j, tytul, opis, tresc, schema=None, obraz_og=OKLADKA, licznik=False, hero_preload=False, aktywny=None):
     pl_url, en_url = (ADRES + a for a in ADRESY[klucz])
     moj = pl_url if j == 'pl' else en_url
     drugi_j = 'en' if j == 'pl' else 'pl'
     drugi = ADRESY[klucz][1 if j == 'pl' else 0]
     n = NAZWY[j]
     linki = ''.join(
-        f'<a href="{ADRESY[k][0 if j == "pl" else 1]}"' + (' aria-current="page"' if k == klucz else '') + f'>{n[k]}</a>' for k in MENU)
+        f'<a href="{ADRESY[k][0 if j == "pl" else 1]}"' + (' aria-current="page"' if k == (aktywny or klucz) else '') + f'>{n[k]}</a>' for k in MENU)
     przelacz = f'<a class="jezyk" href="{drugi}" hreflang="{drugi_j}" lang="{drugi_j}">{drugi_j.upper()}</a>'
     menu = 'Menu' if j == 'pl' else 'Menu'
     schematy = ''.join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>\n' for s in (schema or []))
     stopka_linki = [(ADRESY['kontakt'][j == 'en'], n['kontakt']), (ADRESY['prywatnosc'][j == 'en'], n['prywatnosc']),
-                    (ADRESY['wsparcie'][j == 'en'], n['wsparcie']), (ITCH, 'itch.io'), (f'https://www.youtube.com/watch?v={YT}', 'YouTube')]
+                    (ADRESY['wsparcie'][j == 'en'], n['wsparcie']), (ITCH, 'itch.io'), (f'https://www.youtube.com/watch?v={YT}', 'YouTube'), (KAWA, '☕ ' + ('Postaw kawę' if j == 'pl' else 'Buy me a coffee'))]
     stopka = ' '.join(f'<a href="{h}">{t}</a>' for h, t in stopka_linki)
     licz = ''
     if licznik:  # hits.sh – ten sam identyfikator co dotąd, tylko na stronie głównej PL/EN
@@ -217,6 +223,18 @@ def gra_schema(j, klucz, nazwa, alt, opis, obraz, dostepna):
     return s
 
 
+KWIAT_POSTACIE_PL = [('szeptucha', 'Szeptucha', 'zielarka z chatki, zna dawne opowieści i zioła'), ('leszy_1', 'Leszy', 'pierwszy boss – duch lasu'),
+                     ('pan_puszczy_1', 'Pan Puszczy', 'najstarszy z Leszych, czeka w sercu puszczy'), ('straznik_portret', 'Strażnik Korzeni', 'boss Pradawnego Lasu'),
+                     ('sroka_1', 'Sroka', 'kradnie błyskotki'), ('wiewiorka_1', 'Wiewiórka', 'biega po lesie'), ('lis_ziewa', 'Lis', 'drzemie w osadzie')]
+KWIAT_POSTACIE_EN = [('szeptucha', 'The Wise Woman', 'a herbalist who knows old tales and herbs'), ('leszy_1', 'The Leshy', 'the first boss – the forest spirit'),
+                     ('pan_puszczy_1', 'The Forest Lord', 'the oldest of the Leshies, waiting in the heart of the forest'), ('straznik_portret', 'The Root Guardian', 'boss of the Ancient Forest'),
+                     ('sroka_1', 'The Magpie', 'steals shiny things'), ('wiewiorka_1', 'The Squirrel', 'runs around the forest'), ('lis_ziewa', 'The Fox', 'naps in the village')]
+MIESZKANCY_PL = [('soltys', 'Sołtys Andrzej Perapowski'), ('babcia', 'Babcia Helena Kowalska'), ('szeptucha', 'Szeptucha Jadwiga „Jarzębina”'),
+                 ('kowal', 'Kowal Bartłomiej „Baryła”'), ('handlarz', 'Handlarz Seweryn „Sęk”'), ('gospodyni', 'Gospodyni Maryśka Wrona'), ('traktorzysta', 'Traktorzysta Kamil „Korek”')]
+MIESZKANCY_EN = [('soltys', 'Mayor Andrzej Perapowski'), ('babcia', 'Granny Helena Kowalska'), ('szeptucha', 'Jadwiga “Jarzębina”, the village wise woman'),
+                 ('kowal', 'Bartłomiej “Baryła”, the blacksmith'), ('handlarz', 'Seweryn “Sęk”, the trader'), ('gospodyni', 'Maryśka Wrona, the housewife'), ('traktorzysta', 'Kamil “Korek”, the tractor driver')]
+
+
 def zbuduj(j):
     t, n, pl = T[j], NAZWY[j], j == 'pl'
     kw, zm = n['kwiat'], n['mgla']
@@ -230,9 +248,9 @@ def zbuduj(j):
 <a class="btn" href="#gry">{"Odkryj gry" if pl else "Discover the games"}</a></div></section>
 <section class="sekcja" id="gry"><h2>{"Nasze gry" if pl else "Our games"}</h2><div class="karty">
 <article class="karta" id="kwiat">{obraz("/img/kwiat_okladka.jpg", kw, szer=800)}<div><span class="tag">{"Dostępna · idle" if pl else "Available · idle"}</span>
-<h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a>
+<h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><p class="male">{"Wkrótce także w Google Play." if pl else "Coming soon to Google Play."}</p><div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a>
 <a class="btn drugi" href="{ITCH_GRA}">{"Zagraj za darmo na itch.io" if pl else "Play free on itch.io"}</a></div></div></article>
-<article class="karta" id="mgla">{obraz("/img/mgla_bogaty.jpg", zm + (" – zagroda dziadka (starsza wersja testowa)" if pl else " – grandpa's farm (older test version)"), szer=800)}<div><span class="tag">{"W produkcji · zagroda i wypady w mgłę" if pl else "In development · farm and trips into the mist"}</span>
+<article class="karta" id="mgla">{obraz("/img/mgla_start.jpg", zm + (" – zagroda dziadka we mgle, ekran startowy gry" if pl else " – grandpa's farm in the mist, the game's title screen"), szer=800)}<div><span class="tag">{"W produkcji · zagroda i wypady w mgłę" if pl else "In development · farm and trips into the mist"}</span>
 <h3>{zm}</h3><p>{"Zagroda dziadka Antoniego, dziwna mgła i stwory z dawnych legend, które zawierają z Tobą przymierza." if pl else "Grandpa Antoni's farm, a strange mist and creatures from old legends who make pacts with you."}</p>
 <div class="przyciski"><a class="btn" href="{u("mgla", j)}">{"Zapowiedź gry" if pl else "Game preview"}</a><a class="btn drugi" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></div></article>
 </div></section>
@@ -259,7 +277,11 @@ def zbuduj(j):
 <section class="sekcja pas"><div>{film(j)}<p class="male">{"Zwiastun uruchomi się dopiero po kliknięciu." if pl else "The trailer loads only after you click it."}</p></div>
 <div><h2>{"O co chodzi?" if pl else "What is it?"}</h2><p>{html.escape(t["kw_opis"])}</p></div></section>
 <section class="sekcja"><h2>{"Co jest w grze" if pl else "What's in the game"}</h2>{lista(t["kw_cechy"])}</section>
-<section class="sekcja"><h2>{"Platformy" if pl else "Platforms"}</h2><p>{html.escape(t["kw_platformy"])}</p></section>
+<section class="sekcja"><h2>{"Platformy" if pl else "Platforms"}</h2><p>{html.escape(t["kw_platformy"])}</p><p>{"Gra jest też w katalogu" if pl else "The game is also listed on"} <a href="https://yeoulgame.com/about/ub2dda14c">Yeoul Games</a> {"(koreański portal z grami niezależnymi; przycisk „Graj” prowadzi na itch.io)." if pl else "(a Korean indie games portal; its Play button leads to itch.io)."}</p>
+<p><strong>{"Wkrótce także w Google Play" if pl else "Coming soon to Google Play"}</strong> {"– wersja na Androida przechodzi właśnie testy Google." if pl else "– the Android version is currently going through Google's testing."}</p></section>
+<section class="sekcja"><h2>{"Postacie i bossowie" if pl else "Characters and bosses"}</h2><div class="karty stwory">{"".join(f'<div class="karta stwor">{obraz(f"/img/kwiat/{k}.webp", o)}<div><h3>{o}</h3><p class="male">{d}</p></div></div>' for k, o, d in (KWIAT_POSTACIE_PL if pl else KWIAT_POSTACIE_EN))}</div>
+<p>{"Leszy to prawdziwy stwór ze słowiańskich wierzeń – " if pl else "The Leshy is a real creature from Slavic folklore – "}<a href="{u("stwor_leszy", j)}">{"przeczytaj jego podanie" if pl else "read his legend"}</a>.</p></section>
+<section class="sekcja"><h2>{"Ilustracje z gry" if pl else "Illustrations from the game"}</h2>{galeria([("/img/kwiat/noc_kupaly.jpg", "Kwiat Paproci – Noc Kupały" if pl else "Fern Flower – Kupala Night"), ("/img/kwiat/biesiada.jpg", "Kwiat Paproci – biesiada w osadzie" if pl else "Fern Flower – a feast in the village")], "")}</section>
 <section class="sekcja"><h2>{"Zrzuty z gry" if pl else "Screenshots"}</h2>{galeria([(f"/img/kw_{s}_{j}.jpg", a) for s, a in t["kw_galeria"]], "Zrzuty z gry" if pl else "Screenshots")}</section>
 <section class="sekcja"><h2>{"Zagraj" if pl else "Play"}</h2><p>{html.escape(t["wsparcie"])}</p><div class="przyciski">
 <a class="btn" href="{ITCH_GRA}">▶ {"Zagraj teraz na itch.io" if pl else "Play now on itch.io"}</a><a class="btn drugi" href="{u("wsparcie", j)}">♥ {n["wsparcie"]}</a></div></section>'''
@@ -270,23 +292,28 @@ def zbuduj(j):
         tresc, [gra_schema(j, 'kwiat', 'Kwiat Paproci', 'Fern Flower', t['kw_haslo'], '/img/kwiat_okladka.jpg', True)], hero_preload=True)
 
     # ---- Za Mgłą ----
-    tresc = f'''<section class="hero hero-mgla" aria-labelledby="h1"><div>
+    tresc = f'''<section class="hero hero-mgla" aria-labelledby="h1"><div>{obraz(f"/img/mgla_logo_{j}.webp", "", lazy=False, klasa="logo")}
 <span class="tag">{"Zapowiedź · w produkcji" if pl else "Coming soon · in development"}</span>
 <h1 id="h1">{zm}{"" if pl else " <small>(Za Mgłą)</small>"}</h1>
 <p>{"Zagroda dziadka, dziwna mgła i stwory z dawnych legend." if pl else "Grandpa's farm, a strange mist and creatures from old legends."}</p>
 <a class="btn" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></section>
 <section class="sekcja"><h2>{"Fabuła" if pl else "Story"}</h2><p style="max-width:860px">{html.escape(t["zm_opis"])}</p></section>
 <section class="sekcja"><h2>{"Co będzie w grze" if pl else "What the game is about"}</h2>{lista(t["zm_cechy"])}</section>
+<section class="sekcja"><h2>{"Styl i inspiracje" if pl else "Style and inspirations"}</h2><p style="max-width:860px">{"Grafika łączy kreskówkowy styl dawnych dobranocek z motywami kurpiowskimi – ciepłymi kolorami i zdobieniami jak z wycinanek. Świat gry luźno inspirują Kurpie i okolice Puszczy Białej: tutejsze podania, krajobraz i dawne mapy. Wieś w grze jest wymyślona." if pl else "The art mixes the cartoon style of old Polish bedtime cartoons with Kurpie folk motifs – warm colours and ornaments like paper cut-outs. The game world is loosely inspired by the Kurpie region and the Biała Forest (Puszcza Biała) in Poland: local legends, landscape and old maps. The village in the game is fictional."}</p></section>
+<section class="sekcja"><h2>{"Stwory z gry" if pl else "Creatures in the game"}</h2><p>{"Każdy stwór pochodzi z prawdziwych słowiańskich podań. Poznaj ich legendy:" if pl else "Every creature comes from real Slavic folk tales. Read their legends:"}</p>
+<div class="karty stwory">{"".join(f'<a class="karta stwor" href="{u("stwor_" + k, j)}">{obraz(f"/img/stwory/{k}.webp", STWORY[k]["nazwa" if pl else "nazwa_en"])}<div><h3>{STWORY[k]["nazwa" if pl else "nazwa_en"]}</h3></div></a>' for k in ["domowik", "leszy", "klobuk", "licho", "wodnik", "ogniki"])}</div>
+<p><a class="btn drugi" href="{u("stwory", j)}">{"Wszystkie stwory (15)" if pl else "All creatures (15)"}</a></p></section>
+<section class="sekcja"><h2>{"Mieszkańcy wsi" if pl else "Villagers"}</h2><div class="karty stwory">{"".join(f'<div class="karta stwor">{obraz(f"/img/postacie/{k}.webp", o)}<div><h3>{o}</h3></div></div>' for k, o in (MIESZKANCY_PL if pl else MIESZKANCY_EN))}</div></section>
 <section class="sekcja"><h2>{"Status produkcji" if pl else "Development status"}</h2><p style="max-width:860px">{html.escape(t["zm_status"])}</p></section>
 <section class="sekcja"><h2>{"Zrzuty ze starszej wersji testowej" if pl else "Screenshots from an older test version"}</h2>
 {galeria([(f"/img/mgla_{s}.jpg", a) for s, a in t["zm_galeria"]], "Zrzuty ze starszej wersji testowej" if pl else "Older test version screenshots")}
-<div class="przyciski"><a class="btn" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></section>'''
+<div class="przyciski"><a class="btn" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a><a class="btn drugi" href="{KAWA}">☕ {"Wesprzyj powstawanie gry" if pl else "Support the game's development"}</a></div></section>'''
     pliki[u('mgla', j)] = strona('mgla', j,
         'Za Mgłą – zapowiedź słowiańskiej gry o zagrodzie i mgle | Seboklarus' if pl else 'The Mistvale Tales – upcoming Slavic farm and mist adventure | Seboklarus',
         'Za Mgłą – gra w produkcji: zagroda dziadka na wsi, wypady w mgłę z lampą i plecakiem, stwory z dawnych legend i klaser ze znaczkami.' if pl else
         "The Mistvale Tales – a game in development: grandpa's farm in a Polish village, trips into the mist with a lamp and a backpack, creatures from old legends and a stamp album.",
-        tresc, [gra_schema(j, 'mgla', 'Za Mgłą', 'The Mistvale Tales', t['zm_opis'][:300], '/img/mgla_bogaty.jpg', False)],
-        obraz_og=ADRES + '/img/mgla_bogaty.jpg')
+        tresc, [gra_schema(j, 'mgla', 'Za Mgłą', 'The Mistvale Tales', t['zm_opis'][:300], '/img/mgla_start.jpg', False)],
+        obraz_og=ADRES + '/img/mgla_start.jpg')
 
     # ---- Aktualności ----
     tresc = f'''<section class="naglowek"><h1>{n["nowosci"]}</h1><p>{"Nowości z produkcji gier Seboklarusa." if pl else "News from Seboklarus game development."}</p></section>
@@ -353,6 +380,56 @@ def prywatnosc_head():
     open('prywatnosc.html', 'w', encoding='utf-8').write(src)
 
 
+def okruszki(j, ogniwa):
+    """Widoczna ścieżka + BreadcrumbList (zgodne ze sobą)."""
+    li = ' › '.join(f'<a href="{h}">{t}</a>' if h else f'<span aria-current="page">{t}</span>' for t, h in ogniwa)
+    sch = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        dict({'@type': 'ListItem', 'position': i + 1, 'name': t}, **({'item': ADRES + h} if h else {})) for i, (t, h) in enumerate(ogniwa)]}
+    return f'<nav class="okruszki" aria-label="{"Ścieżka" if j == "pl" else "Breadcrumb"}">{li}</nav>', sch
+
+
+def zbuduj_stwory(j):
+    pl, n = j == 'pl', NAZWY[j]
+    e = '' if pl else '_en'
+    nazwa = lambda v: v['nazwa'] if pl else v['nazwa_en']
+    zm = n['mgla']
+    pliki, karty = {}, ''
+    klucze = list(STWORY)
+    for i, k in enumerate(klucze):
+        v = STWORY[k]
+        karty += (f'<a class="karta stwor" href="{u("stwor_" + k, j)}">{obraz(f"/img/stwory/{k}.webp", nazwa(v))}'
+                  f'<div><h3>{nazwa(v)}</h3><p class="male">{html.escape(v["skad" + e])}</p></div></a>')
+        poprz, nast = klucze[i - 1], klucze[(i + 1) % len(klucze)]
+        nav, sch = okruszki(j, [(n['stwory'], u('stwory', j)), (nazwa(v), None)])
+        tresc = f"""<section class="naglowek">{nav}<div class="stwor-glowa">{obraz(f"/img/stwory/{k}.webp", nazwa(v), lazy=False)}<div>
+<span class="tag">{"Stwór ze słowiańskich wierzeń · gra Za Mgłą" if pl else "A creature from Slavic folklore · The Mistvale Tales"}</span>
+<h1>{nazwa(v)}{"" if pl or v["nazwa"] == v["nazwa_en"] else f' ({v["nazwa"]})'} <small>{"– podanie i pochodzenie" if pl else "– legend and origin"}</small></h1>
+<p>{"Skąd to wierzenie" if pl else "Where the belief comes from"}: {html.escape(v["skad" + e])}</p></div></div></section>
+<section class="sekcja"><h2>{"Podanie" if pl else "The legend"}</h2><p style="max-width:860px">{html.escape(v["podanie" + e])}</p>
+<p class="male">{"Podanie opowiedziane własnymi słowami, w łagodnej wersji odpowiedniej dla dzieci. Wersje wierzeń różnią się w zależności od regionu." if pl else "The legend retold in our own words, in a gentle version suitable for children. Versions of the belief differ from region to region."}</p></section>
+<section class="sekcja"><h2>{"W grze " + zm if pl else "In " + zm}</h2><p class="male">{"To już fikcja gry, nie część wierzenia." if pl else "This part is game fiction, not part of the folk belief."}</p>
+<ul class="cechy"><li>🏡 {"W zagrodzie" if pl else "On the farm"}: {html.escape(v["zagroda" + e].replace("**", ""))}</li><li>🌫️ {"Na wypadzie w mgłę" if pl else "On trips into the mist"}: {html.escape(v["wypad" + e])}</li>
+<li>📻 {"Słówko dziadka" if pl else "Grandpa's note"}: <em>{html.escape(v["slowko" + e])}</em></li></ul>
+<div class="przyciski"><a class="btn" href="{u("mgla", j)}">{"O grze " + zm if pl else "About " + zm}</a><a class="btn drugi" href="{u("stwory", j)}">{"Wszystkie stwory" if pl else "All creatures"}</a></div>
+<p class="male">{"Podoba Ci się ten projekt? Możesz" if pl else "Enjoying this project? You can"} <a href="{KAWA}">{"postawić mi kawę ☕" if pl else "buy me a coffee ☕"}</a>.</p>
+<p>← <a href="{u("stwor_" + poprz, j)}">{nazwa(STWORY[poprz])}</a> · <a href="{u("stwor_" + nast, j)}">{nazwa(STWORY[nast])}</a> →</p></section>"""
+        tyt = (f'{v["nazwa"]} – stwór ze słowiańskich wierzeń, podanie i pochodzenie | Seboklarus' if pl
+               else f'{v["nazwa_en"]} – a creature from Slavic folklore: legend and origin | Seboklarus')
+        opis = (v['podanie'] if pl else v['podanie_en'])[:150].rsplit(' ', 1)[0] + '…'
+        pliki[u('stwor_' + k, j)] = strona('stwor_' + k, j, tyt, opis, tresc, [sch], obraz_og=ADRES + f'/img/stwory/{k}.webp', aktywny='stwory')
+    nav, sch = okruszki(j, [(n['stwory'], None)])
+    tresc = f"""<section class="naglowek">{nav}<h1>{"Stwory ze słowiańskich wierzeń" if pl else "Creatures from Slavic folklore"}</h1>
+<p>{"Domowik, Leszy, Kłobuk, Licho i inni – stwory z polskich i słowiańskich podań, które spotkasz w grze " + zm + ". Przy każdym: prawdziwe podanie opowiedziane własnymi słowami, skąd pochodzi wierzenie i jak stwór pomaga w grze." if pl else "Domovoi, Leshy, Klobuk, Likho and others – creatures from Polish and Slavic folk tales that you meet in " + zm + ". For each: the real legend retold in our own words, where the belief comes from and how the creature helps in the game."}</p></section>
+<section class="sekcja"><div class="karty stwory">{karty}</div></section>
+<section class="sekcja"><h2>{"Do poczytania" if pl else "Further reading"}</h2><p class="male">{"Jeśli chcesz poznać te wierzenia dokładniej, sięgnij po opracowania etnografów i historyków, np. „Mitologia Słowian” Aleksandra Gieysztora, „Lud” Oskara Kolberga czy „Wielka księga demonów polskich” Barbary i Adama Podgórskich." if pl else "To learn more about these beliefs, look for works by ethnographers and historians, e.g. Aleksander Gieysztor's “Mitologia Słowian”, Oskar Kolberg's “Lud” or Barbara and Adam Podgórski's “Wielka księga demonów polskich”."}</p></section>"""
+    pliki[u('stwory', j)] = strona('stwory', j,
+        'Stwory ze słowiańskich wierzeń – Domowik, Leszy, Kłobuk i inni | Seboklarus' if pl else 'Creatures from Slavic folklore – Domovoi, Leshy, Klobuk and more | Seboklarus',
+        'Słowiańskie stwory i demony z polskich podań: Domowik, Leszy, Kłobuk, Licho, Skrzat, Błędne ogniki i inni – podania, pochodzenie i rola w grze Za Mgłą.' if pl else
+        'Slavic creatures and spirits from folk tales: Domovoi, Leshy, Klobuk, Likho, Skrzat, will-o-the-wisps and more – legends, origins and their role in The Mistvale Tales.',
+        tresc, [sch], obraz_og=ADRES + '/img/stwory/leszy.webp')
+    return pliki
+
+
 def strona_404():
     return f'''<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -371,9 +448,9 @@ def strona_404():
 def main():
     # kopie używane wprost w HTML/CSS (ikona, tła hero)
     lekki('/img/kwiat_ikona.png', 72, 'png')
-    for plik in ('/img/kwiat_tlo.jpg', '/img/mgla_bogaty.jpg'):
+    for plik in ('/img/kwiat_tlo.jpg', '/img/mgla_start.jpg'):
         lekki(plik, 960); lekki(plik, 1920)
-    pliki = {**zbuduj('pl'), **zbuduj('en'), '/en/privacy/': polityka_en(), '/404.html': strona_404()}
+    pliki = {**zbuduj('pl'), **zbuduj('en'), **zbuduj_stwory('pl'), **zbuduj_stwory('en'), '/en/privacy/': polityka_en(), '/404.html': strona_404()}
     for adres, tresc in pliki.items():
         sciezka = adres.lstrip('/') + ('index.html' if adres.endswith('/') else '')
         os.makedirs(os.path.dirname(sciezka) or '.', exist_ok=True)
