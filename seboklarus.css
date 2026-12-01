@@ -113,3 +113,8 @@ footer { border-top: 1px solid var(--ramka); margin-top: 40px; }
 .karta.stwor { text-decoration: none; color: var(--tekst); }
 .karta.stwor > img { aspect-ratio: 1; object-fit: contain; background: #2a3227; }
 .karta.stwor > div { padding: 12px 14px; }
+
+.utwory { padding-left: 1.4em; max-width: 760px; }
+.utwory li { margin: 10px 0; }
+.utwory li span { display: block; margin-bottom: 4px; }
+.utwory audio { width: 100%; height: 40px; }

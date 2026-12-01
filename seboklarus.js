@@ -61,3 +61,6 @@
     });
   }
 })();
+
+// muzyka: tylko odsłuch – bez menu „Zapisz dźwięk jako…” pod prawym przyciskiem
+document.querySelectorAll('audio').forEach(function (a) { a.addEventListener('contextmenu', function (e) { e.preventDefault(); }); });

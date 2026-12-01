@@ -16,19 +16,19 @@ ADRESY = {
     'glowna': ('/', '/en/'), 'kwiat': ('/kwiat-paproci/', '/en/fern-flower/'), 'mgla': ('/za-mgla/', '/en/the-mistvale-tales/'),
     'nowosci': ('/aktualnosci/', '/en/news/'), 'autor': ('/o-tworcy/', '/en/about/'), 'wsparcie': ('/wsparcie/', '/en/support/'),
     'kontakt': ('/kontakt/', '/en/contact/'), 'prywatnosc': ('/prywatnosc.html', '/en/privacy/'),
-    'stwory': ('/stwory/', '/en/creatures/'),
+    'stwory': ('/stwory/', '/en/creatures/'), 'muzyka': ('/muzyka/', '/en/music/'),
 }
 STWORY = json.load(open('dane/stwory_za_mgla.json', encoding='utf-8'))  # z klasera gry Za Mgłą (zatwierdzone teksty)
 SLUG = {'ogniki': ('bledne-ogniki', 'will-o-the-wisps')}
 for _k, _v in STWORY.items():
     _pl, _en = SLUG.get(_k, (_k, re.sub(r'[^a-z]+', '-', _v['nazwa_en'].lower()).strip('-')))
     ADRESY['stwor_' + _k] = (f'/stwory/{_pl}/', f'/en/creatures/{_en}/')
-MENU = ['kwiat', 'mgla', 'stwory', 'nowosci', 'autor', 'wsparcie', 'kontakt']
+MENU = ['kwiat', 'mgla', 'stwory', 'muzyka', 'nowosci', 'autor', 'wsparcie', 'kontakt']
 NAZWY = {
     'pl': {'glowna': 'Start', 'kwiat': 'Kwiat Paproci', 'mgla': 'Za Mgłą', 'nowosci': 'Aktualności', 'autor': 'O twórcy',
-           'wsparcie': 'Wsparcie', 'kontakt': 'Kontakt', 'stwory': 'Stwory', 'prywatnosc': 'Polityka prywatności'},
+           'wsparcie': 'Wsparcie', 'kontakt': 'Kontakt', 'stwory': 'Stwory', 'muzyka': 'Muzyka', 'prywatnosc': 'Polityka prywatności'},
     'en': {'glowna': 'Home', 'kwiat': 'Fern Flower', 'mgla': 'The Mistvale Tales', 'nowosci': 'News', 'autor': 'About',
-           'wsparcie': 'Support', 'kontakt': 'Contact', 'stwory': 'Creatures', 'prywatnosc': 'Privacy policy'},
+           'wsparcie': 'Support', 'kontakt': 'Contact', 'stwory': 'Creatures', 'muzyka': 'Music', 'prywatnosc': 'Privacy policy'},
 }
 ROZMIARY = {}  # wypełniane z plików, żeby width/height były prawdziwe
 
@@ -281,6 +281,7 @@ def zbuduj(j):
 <p><strong>{"Wkrótce także w Google Play" if pl else "Coming soon to Google Play"}</strong> {"– wersja na Androida przechodzi właśnie testy Google." if pl else "– the Android version is currently going through Google's testing."}</p></section>
 <section class="sekcja"><h2>{"Postacie i bossowie" if pl else "Characters and bosses"}</h2><div class="karty stwory">{"".join(f'<div class="karta stwor">{obraz(f"/img/kwiat/{k}.webp", o)}<div><h3>{o}</h3><p class="male">{d}</p></div></div>' for k, o, d in (KWIAT_POSTACIE_PL if pl else KWIAT_POSTACIE_EN))}</div>
 <p>{"Leszy to prawdziwy stwór ze słowiańskich wierzeń – " if pl else "The Leshy is a real creature from Slavic folklore – "}<a href="{u("stwor_leszy", j)}">{"przeczytaj jego podanie" if pl else "read his legend"}</a>.</p></section>
+<section class="sekcja"><h2>{"Muzyka" if pl else "Music"}</h2><p>{"Posłuchaj wszystkich 8 utworów z gry" if pl else "Listen to all 8 tracks from the game"} – <a href="{u("muzyka", j)}">{"muzyka z gier" if pl else "music from the games"}</a>.</p></section>
 <section class="sekcja"><h2>{"Ilustracje z gry" if pl else "Illustrations from the game"}</h2>{galeria([("/img/kwiat/noc_kupaly.jpg", "Kwiat Paproci – Noc Kupały" if pl else "Fern Flower – Kupala Night"), ("/img/kwiat/biesiada.jpg", "Kwiat Paproci – biesiada w osadzie" if pl else "Fern Flower – a feast in the village")], "")}</section>
 <section class="sekcja"><h2>{"Zrzuty z gry" if pl else "Screenshots"}</h2>{galeria([(f"/img/kw_{s}_{j}.jpg", a) for s, a in t["kw_galeria"]], "Zrzuty z gry" if pl else "Screenshots")}</section>
 <section class="sekcja"><h2>{"Zagraj" if pl else "Play"}</h2><p>{html.escape(t["wsparcie"])}</p><div class="przyciski">
@@ -303,6 +304,7 @@ def zbuduj(j):
 <section class="sekcja"><h2>{"Stwory z gry" if pl else "Creatures in the game"}</h2><p>{"Każdy stwór pochodzi z prawdziwych słowiańskich podań. Poznaj ich legendy:" if pl else "Every creature comes from real Slavic folk tales. Read their legends:"}</p>
 <div class="karty stwory">{"".join(f'<a class="karta stwor" href="{u("stwor_" + k, j)}">{obraz(f"/img/stwory/{k}.webp", STWORY[k]["nazwa" if pl else "nazwa_en"])}<div><h3>{STWORY[k]["nazwa" if pl else "nazwa_en"]}</h3></div></a>' for k in ["domowik", "leszy", "klobuk", "licho", "wodnik", "ogniki"])}</div>
 <p><a class="btn drugi" href="{u("stwory", j)}">{"Wszystkie stwory (15)" if pl else "All creatures (15)"}</a></p></section>
+<section class="sekcja"><h2>{"Muzyka i piosenki" if pl else "Music and songs"}</h2><p>{"Posłuchaj muzyki i piosenek z gry, m.in. „Siema, tu sołtys” i „Leszydół pamięta”" if pl else "Listen to the music and songs from the game, e.g. “Hi, it's the mayor” and “Leszydół remembers”"} – <a href="{u("muzyka", j)}">{"muzyka z gier" if pl else "music from the games"}</a>.</p></section>
 <section class="sekcja"><h2>{"Mieszkańcy wsi" if pl else "Villagers"}</h2><div class="karty stwory">{"".join(f'<div class="karta stwor">{obraz(f"/img/postacie/{k}.webp", o)}<div><h3>{o}</h3></div></div>' for k, o in (MIESZKANCY_PL if pl else MIESZKANCY_EN))}</div></section>
 <section class="sekcja"><h2>{"Status produkcji" if pl else "Development status"}</h2><p style="max-width:860px">{html.escape(t["zm_status"])}</p></section>
 <section class="sekcja"><h2>{"Zrzuty ze starszej wersji testowej" if pl else "Screenshots from an older test version"}</h2>
@@ -430,6 +432,34 @@ def zbuduj_stwory(j):
     return pliki
 
 
+UTWORY_KWIAT = [('muzyka_menu', 'Kwiat Paproci', 'The Fern Flower'), ('muzyka_las', 'Las za dnia', 'Forest by Day'), ('muzyka_noc', 'Noc świetlików', 'Firefly Night'),
+                ('muzyka_osada', 'Jarmark w osadzie', 'Village Fair'), ('muzyka_boss', 'Walka ze strażnikiem lasu', 'Forest Guardian Battle'), ('muzyka_kupala', 'Noc Kupały', 'Kupala Night'),
+                ('muzyka_pradawny', 'Pradawny Las', 'Ancient Forest'), ('muzyka', 'Pierwszy motyw', 'First Theme')]
+UTWORY_MGLA = [('muzyka_menu', 'Za Mgłą (menu)', 'The Mistvale Tales (menu)'), ('muzyka_zagroda', 'Zagroda dziadka', "Grandpa's homestead"), ('muzyka_wies', 'Wieś się budzi', 'The village wakes'),
+               ('muzyka_wypad', 'W mgłę', 'Into the fog'), ('muzyka_noc', 'Ognisko przy płocie (noc)', 'Fire by the fence (night)'), ('muzyka_leszy', 'Leszy, strażnik starego lasu', 'Leshy, guardian of the old forest'),
+               ('muzyka_mgla_menu', 'Mgła – menu', 'Fog – menu'), ('muzyka_mgla_wies', 'Mgła – wieś', 'Fog – village'),
+               ('muzyka_leszydol_pamieta', 'Leszydół pamięta (piosenka)', 'Leszydół remembers (song)'), ('muzyka_za_mgla_w_leszydole', 'Za mgłą, w Leszydole', 'Beyond the fog, in Leszydół'),
+               ('muzyka_sobota', 'Sobota w Leszydole', 'Saturday in Leszydół'), ('muzyka_list', 'List do tych, co wyjechali', 'A letter to those who left'),
+               ('muzyka_mgla_nie_wrog', 'Mgła to nie wróg', 'Fog is not the enemy'), ('muzyka_tablica', 'Tablica ogłoszeń', 'Notice board'),
+               ('muzyka_ziolka', 'Ziółka sołtysa', "The mayor's herbs"), ('muzyka_siema', 'Siema, tu sołtys', "Hi, it's the mayor")]
+
+
+def zbuduj_muzyka(j):
+    pl, n = j == 'pl', NAZWY[j]
+    lista = lambda gra, utw: '<ol class="utwory">' + ''.join(
+        f'<li><span>{html.escape(t_pl if pl else t_en)}</span><audio controls controlslist="nodownload noplaybackrate" preload="none" src="/audio/{gra}_{plik}.mp3"></audio></li>'
+        for plik, t_pl, t_en in utw) + '</ol>'
+    tresc = f"""<section class="naglowek"><h1>{"Muzyka z gier" if pl else "Music from the games"}</h1>
+<p>{"Posłuchaj muzyki z gier Kwiat Paproci i Za Mgłą – słowiańskie, folkowe klimaty: las, noc świetlików, jarmark, Noc Kupały, mglista wieś i piosenki sołtysa." if pl else "Listen to the music from Fern Flower and The Mistvale Tales – Slavic folk moods: the forest, firefly nights, a village fair, Kupala Night, a misty village and the mayor's songs."}</p>
+<p class="male"><strong>{"Uczciwie:" if pl else "To be honest:"}</strong> {"muzyka powstała przy pomocy sztucznej inteligencji – w programie Suno. Pomysły, nastrój i teksty piosenek przygotowuję sam, razem z czatami AI (ChatGPT, Claude), a potem wybieram utwory i dopasowuję je do miejsc w grze. Tu można ich tylko posłuchać (w lżejszej jakości niż w grze)." if pl else "the music was made with the help of AI – in Suno. I come up with the ideas, the mood and the song lyrics myself, together with AI chats (ChatGPT, Claude), then pick the tracks and fit them to places in the game. Here you can only listen to them (in lighter quality than in the game)."}</p></section>
+<section class="sekcja"><h2><a href="{u("kwiat", j)}">{n["kwiat"]}</a></h2><p class="male">{"W grze muzyka sama zmienia się z miejscem." if pl else "In the game the music changes with the place."}</p>{lista("kwiat", UTWORY_KWIAT)}</section>
+<section class="sekcja"><h2><a href="{u("mgla", j)}">{n["mgla"]}</a></h2><p class="male">{"Gra jest w produkcji – utwory mogą się jeszcze zmienić. Piosenki są po polsku, śpiewane m.in. w imieniu sołtysa Leszydołu." if pl else "The game is in development – tracks may still change. The songs are in Polish, some sung on behalf of the village mayor."}</p>{lista("mgla", UTWORY_MGLA)}</section>
+<section class="sekcja"><p class="male">{"Podoba Ci się? Możesz" if pl else "Like it? You can"} <a href="{KAWA}">{"postawić mi kawę ☕" if pl else "buy me a coffee ☕"}</a>.</p></section>"""
+    return {u('muzyka', j): strona('muzyka', j, 'Muzyka z gier Kwiat Paproci i Za Mgłą – słowiański folk | Seboklarus' if pl else 'Music from Fern Flower and The Mistvale Tales – Slavic folk | Seboklarus',
+        'Posłuchaj muzyki z gier Seboklarusa: słowiańskie, folkowe utwory z Kwiatu Paproci i piosenki z Za Mgłą. Muzyka powstała z pomocą AI (Suno).' if pl else
+        "Listen to the music from Seboklarus's games: Slavic folk tracks from Fern Flower and songs from The Mistvale Tales. Made with the help of AI (Suno).", tresc)}
+
+
 def strona_404():
     return f'''<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -450,7 +480,7 @@ def main():
     lekki('/img/kwiat_ikona.png', 72, 'png')
     for plik in ('/img/kwiat_tlo.jpg', '/img/mgla_start.jpg'):
         lekki(plik, 960); lekki(plik, 1920)
-    pliki = {**zbuduj('pl'), **zbuduj('en'), **zbuduj_stwory('pl'), **zbuduj_stwory('en'), '/en/privacy/': polityka_en(), '/404.html': strona_404()}
+    pliki = {**zbuduj('pl'), **zbuduj('en'), **zbuduj_stwory('pl'), **zbuduj_stwory('en'), **zbuduj_muzyka('pl'), **zbuduj_muzyka('en'), '/en/privacy/': polityka_en(), '/404.html': strona_404()}
     for adres, tresc in pliki.items():
         sciezka = adres.lstrip('/') + ('index.html' if adres.endswith('/') else '')
         os.makedirs(os.path.dirname(sciezka) or '.', exist_ok=True)
