@@ -159,10 +159,10 @@ T = {
   zm_cechy=['🌾 zagroda dziadka: grządki, studnia, szopa, kurnik, kapliczka przy drodze', '🌫️ wypady w mgłę z lampą i plecakiem: im dłużej, tym gęściej',
             '📔 klaser dziadka: znaczki ze stworami – Domowik, Polewik, Skrzat, Wodnik, Leszy i wielu innych', '🤝 przymierza ze stworami: każdy pomaga na swój sposób w zagrodzie i w mgle',
             '🏚️ wieś, która wraca do życia, z sołtysem Andrzejem Perapowskim', '📻 radio dziadka, jego notatki i kartki z przepisami ukryte w mgle'],
-  zm_status='Gra jest testowana w domu i przechodzi wielką przebudowę. Zrzuty poniżej pochodzą ze starszej wersji testowej, nowy wygląd jest w drodze. Obserwuj mnie na itch.io, żeby nie przegapić premiery.',
-  zm_galeria=[('bogaty', 'Za Mgłą – zagroda dziadka (starsza wersja testowa)'), ('lesniczowka', 'Za Mgłą – las w mgle (starsza wersja testowa)'),
-              ('demo', 'Za Mgłą – bagno i Mglaki (starsza wersja testowa)'), ('noc', 'Za Mgłą – noc w zagrodzie (starsza wersja testowa)'),
-              ('chata_pelna', 'Za Mgłą – wnętrze chaty (starsza wersja testowa)'), ('zima', 'Za Mgłą – zima (starsza wersja testowa)')],
+  zm_status='Gra jest testowana w domu i przechodzi wielką przebudowę. Zrzuty poniżej pochodzą z aktualnej wersji testowej 0.9.3 – grafika i teksty mogą się jeszcze zmienić. Obserwuj mnie na itch.io, żeby nie przegapić premiery.',
+  zm_galeria=[('ekran_startowy', 'Za Mgłą – ekran startowy'), ('bogaty', 'Za Mgłą – zagroda dziadka za dnia'), ('noc', 'Za Mgłą – noc w zagrodzie, ognisko przy płocie'),
+              ('klaser', 'Za Mgłą – klaser dziadka ze znaczkami stworów'), ('kapliczka', 'Za Mgłą – kapliczka i przymierze stworów'), ('szeptucha', 'Za Mgłą – nauka u szeptuchy'),
+              ('notatka', 'Za Mgłą – notatka dziadka wciśnięta w korę')],
   wpis_data='17.11.2026 · Kwiat Paproci, wersja 2.6.8', wpis_tytul='Naprawione przeładowywanie gry w przeglądarce',
   wpis_tekst='Jeśli gra w przeglądarce po kilku minutach sama się odświeżała – szczególnie na iPhonie – to był mój błąd: każda zmiana muzyki zajmowała coraz więcej pamięci, aż telefon zamykał kartę. Już naprawione, gra zajmuje mniej niż połowę pamięci co wcześniej. Postęp się zapisywał, więc nic nie przepadło.',
   wpis_dodatki='Do tego: bossowie bez zmęczenia, po Panu Puszczy gra idzie dalej (bez napisów końcowych), Chatka Szeptuchy wyjaśnia, skąd zioła, a Pył Świetlików działa też nocą.',
@@ -184,10 +184,10 @@ T = {
   zm_cechy=["🌾 grandpa's farm: garden beds, a well, a shed, a chicken coop, a wayside shrine by the road", '🌫️ trips into the mist with a lamp and a backpack: the longer you stay, the thicker it gets',
             "📔 grandpa's stamp album: stamps with creatures – Domovoi, Polevik, Skrzat, Vodník, the Leshy and many more", '🤝 pacts with creatures: each helps in its own way on the farm and in the mist',
             '🏚️ a village coming back to life, with the mayor Andrzej Perapowski', "📻 grandpa's radio, his notes and recipe cards hidden in the mist"],
-  zm_status="The game is being tested at home and is going through a big rebuild. The screenshots show an older test version (in Polish); the new look is on its way. Follow me on itch.io so you don't miss the release.",
-  zm_galeria=[('bogaty', "The Mistvale Tales – grandpa's farm (older test version)"), ('lesniczowka', 'The Mistvale Tales – forest in the mist (older test version)'),
-              ('demo', 'The Mistvale Tales – the swamp and Mist-creatures (older test version)'), ('noc', 'The Mistvale Tales – night at the farm (older test version)'),
-              ('chata_pelna', 'The Mistvale Tales – inside the cottage (older test version)'), ('zima', 'The Mistvale Tales – winter (older test version)')],
+  zm_status="The game is being tested at home and is going through a big rebuild. The screenshots below come from the current test version 0.9.3 (in Polish) – art and texts may still change. Follow me on itch.io so you don't miss the release.",
+  zm_galeria=[('ekran_startowy', 'The Mistvale Tales – title screen'), ('bogaty', "The Mistvale Tales – grandpa's farm by day"), ('noc', 'The Mistvale Tales – night at the farm, fire by the fence'),
+              ('klaser', "The Mistvale Tales – grandpa's stamp album with creature stamps"), ('kapliczka', 'The Mistvale Tales – the wayside shrine and creature pacts'), ('szeptucha', "The Mistvale Tales – learning from the village wise woman"),
+              ('notatka', "The Mistvale Tales – grandpa's note tucked into tree bark")],
   wpis_data='17.11.2026 · Fern Flower, version 2.6.8', wpis_tytul='Fixed the game reloading in the browser',
   wpis_tekst="If the browser version reloaded after a few minutes – especially on iPhone – that was my bug: every music change took more and more memory until the phone closed the tab. It's fixed now and the game uses less than half the memory it did. Your progress was saved all along, so nothing was lost.",
   wpis_dodatki="Also: no tiredness in boss fights, the game goes on after the Forest Lord (no early credits), the Wise Woman's Hut explains where herbs come from, and Firefly Dust works at night too.",
@@ -307,8 +307,8 @@ def zbuduj(j):
 <section class="sekcja"><h2>{"Muzyka i piosenki" if pl else "Music and songs"}</h2><p>{"Posłuchaj muzyki i piosenek z gry, m.in. „Siema, tu sołtys” i „Leszydół pamięta”" if pl else "Listen to the music and songs from the game, e.g. “Hi, it's the mayor” and “Leszydół remembers”"} – <a href="{u("muzyka", j)}">{"muzyka z gier" if pl else "music from the games"}</a>.</p></section>
 <section class="sekcja"><h2>{"Mieszkańcy wsi" if pl else "Villagers"}</h2><div class="karty stwory">{"".join(f'<div class="karta stwor">{obraz(f"/img/postacie/{k}.webp", o)}<div><h3>{o}</h3></div></div>' for k, o in (MIESZKANCY_PL if pl else MIESZKANCY_EN))}</div></section>
 <section class="sekcja"><h2>{"Status produkcji" if pl else "Development status"}</h2><p style="max-width:860px">{html.escape(t["zm_status"])}</p></section>
-<section class="sekcja"><h2>{"Zrzuty ze starszej wersji testowej" if pl else "Screenshots from an older test version"}</h2>
-{galeria([(f"/img/mgla_{s}.jpg", a) for s, a in t["zm_galeria"]], "Zrzuty ze starszej wersji testowej" if pl else "Older test version screenshots")}
+<section class="sekcja"><h2>{"Zrzuty z aktualnej wersji testowej" if pl else "Screenshots from the current test version"}</h2>
+{galeria([(f"/img/mgla_093/{s}.jpg", a) for s, a in t["zm_galeria"]], "")}
 <div class="przyciski"><a class="btn" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a><a class="btn drugi" href="{KAWA}">☕ {"Wesprzyj powstawanie gry" if pl else "Support the game's development"}</a></div></section>'''
     pliki[u('mgla', j)] = strona('mgla', j,
         'Za Mgłą – zapowiedź słowiańskiej gry o zagrodzie i mgle | Seboklarus' if pl else 'The Mistvale Tales – upcoming Slavic farm and mist adventure | Seboklarus',
