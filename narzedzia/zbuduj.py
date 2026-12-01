@@ -223,6 +223,12 @@ def gra_schema(j, klucz, nazwa, alt, opis, obraz, dostepna):
     return s
 
 
+KWIAT_POSTACIE_PL = [('szeptucha', 'Szeptucha', 'zielarka z chatki, zna dawne opowieści i zioła'), ('leszy_1', 'Leszy', 'pierwszy boss – duch lasu'),
+                     ('pan_puszczy_1', 'Pan Puszczy', 'najstarszy z Leszych, czeka w sercu puszczy'), ('straznik_portret', 'Strażnik Korzeni', 'boss Pradawnego Lasu'),
+                     ('sroka_1', 'Sroka', 'kradnie błyskotki'), ('wiewiorka_1', 'Wiewiórka', 'biega po lesie'), ('lis_ziewa', 'Lis', 'drzemie w osadzie')]
+KWIAT_POSTACIE_EN = [('szeptucha', 'The Wise Woman', 'a herbalist who knows old tales and herbs'), ('leszy_1', 'The Leshy', 'the first boss – the forest spirit'),
+                     ('pan_puszczy_1', 'The Forest Lord', 'the oldest of the Leshies, waiting in the heart of the forest'), ('straznik_portret', 'The Root Guardian', 'boss of the Ancient Forest'),
+                     ('sroka_1', 'The Magpie', 'steals shiny things'), ('wiewiorka_1', 'The Squirrel', 'runs around the forest'), ('lis_ziewa', 'The Fox', 'naps in the village')]
 MIESZKANCY_PL = [('soltys', 'Sołtys Andrzej Perapowski'), ('babcia', 'Babcia Helena Kowalska'), ('szeptucha', 'Szeptucha Jadwiga „Jarzębina”'),
                  ('kowal', 'Kowal Bartłomiej „Baryła”'), ('handlarz', 'Handlarz Seweryn „Sęk”'), ('gospodyni', 'Gospodyni Maryśka Wrona'), ('traktorzysta', 'Traktorzysta Kamil „Korek”')]
 MIESZKANCY_EN = [('soltys', 'Mayor Andrzej Perapowski'), ('babcia', 'Granny Helena Kowalska'), ('szeptucha', 'Jadwiga “Jarzębina”, the village wise woman'),
@@ -242,7 +248,7 @@ def zbuduj(j):
 <a class="btn" href="#gry">{"Odkryj gry" if pl else "Discover the games"}</a></div></section>
 <section class="sekcja" id="gry"><h2>{"Nasze gry" if pl else "Our games"}</h2><div class="karty">
 <article class="karta" id="kwiat">{obraz("/img/kwiat_okladka.jpg", kw, szer=800)}<div><span class="tag">{"Dostępna · idle" if pl else "Available · idle"}</span>
-<h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a>
+<h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><p class="male">{"Wkrótce także w Google Play." if pl else "Coming soon to Google Play."}</p><div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a>
 <a class="btn drugi" href="{ITCH_GRA}">{"Zagraj za darmo na itch.io" if pl else "Play free on itch.io"}</a></div></div></article>
 <article class="karta" id="mgla">{obraz("/img/mgla_start.jpg", zm + (" – zagroda dziadka we mgle, ekran startowy gry" if pl else " – grandpa's farm in the mist, the game's title screen"), szer=800)}<div><span class="tag">{"W produkcji · zagroda i wypady w mgłę" if pl else "In development · farm and trips into the mist"}</span>
 <h3>{zm}</h3><p>{"Zagroda dziadka Antoniego, dziwna mgła i stwory z dawnych legend, które zawierają z Tobą przymierza." if pl else "Grandpa Antoni's farm, a strange mist and creatures from old legends who make pacts with you."}</p>
@@ -271,7 +277,10 @@ def zbuduj(j):
 <section class="sekcja pas"><div>{film(j)}<p class="male">{"Zwiastun uruchomi się dopiero po kliknięciu." if pl else "The trailer loads only after you click it."}</p></div>
 <div><h2>{"O co chodzi?" if pl else "What is it?"}</h2><p>{html.escape(t["kw_opis"])}</p></div></section>
 <section class="sekcja"><h2>{"Co jest w grze" if pl else "What's in the game"}</h2>{lista(t["kw_cechy"])}</section>
-<section class="sekcja"><h2>{"Platformy" if pl else "Platforms"}</h2><p>{html.escape(t["kw_platformy"])}</p></section>
+<section class="sekcja"><h2>{"Platformy" if pl else "Platforms"}</h2><p>{html.escape(t["kw_platformy"])}</p><p><strong>{"Wkrótce także w Google Play" if pl else "Coming soon to Google Play"}</strong> {"– wersja na Androida przechodzi właśnie testy Google." if pl else "– the Android version is currently going through Google's testing."}</p></section>
+<section class="sekcja"><h2>{"Postacie i bossowie" if pl else "Characters and bosses"}</h2><div class="karty stwory">{"".join(f'<div class="karta stwor">{obraz(f"/img/kwiat/{k}.webp", o)}<div><h3>{o}</h3><p class="male">{d}</p></div></div>' for k, o, d in (KWIAT_POSTACIE_PL if pl else KWIAT_POSTACIE_EN))}</div>
+<p>{"Leszy to prawdziwy stwór ze słowiańskich wierzeń – " if pl else "The Leshy is a real creature from Slavic folklore – "}<a href="{u("stwor_leszy", j)}">{"przeczytaj jego podanie" if pl else "read his legend"}</a>.</p></section>
+<section class="sekcja"><h2>{"Ilustracje z gry" if pl else "Illustrations from the game"}</h2>{galeria([("/img/kwiat/noc_kupaly.jpg", "Kwiat Paproci – Noc Kupały" if pl else "Fern Flower – Kupala Night"), ("/img/kwiat/biesiada.jpg", "Kwiat Paproci – biesiada w osadzie" if pl else "Fern Flower – a feast in the village")], "")}</section>
 <section class="sekcja"><h2>{"Zrzuty z gry" if pl else "Screenshots"}</h2>{galeria([(f"/img/kw_{s}_{j}.jpg", a) for s, a in t["kw_galeria"]], "Zrzuty z gry" if pl else "Screenshots")}</section>
 <section class="sekcja"><h2>{"Zagraj" if pl else "Play"}</h2><p>{html.escape(t["wsparcie"])}</p><div class="przyciski">
 <a class="btn" href="{ITCH_GRA}">▶ {"Zagraj teraz na itch.io" if pl else "Play now on itch.io"}</a><a class="btn drugi" href="{u("wsparcie", j)}">♥ {n["wsparcie"]}</a></div></section>'''
