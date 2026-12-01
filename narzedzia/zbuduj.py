@@ -87,7 +87,7 @@ def strona(klucz, j, tytul, opis, tresc, schema=None, obraz_og=OKLADKA, licznik=
     menu = 'Menu' if j == 'pl' else 'Menu'
     schematy = ''.join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>\n' for s in (schema or []))
     stopka_linki = [(ADRESY['kontakt'][j == 'en'], n['kontakt']), (ADRESY['prywatnosc'][j == 'en'], n['prywatnosc']),
-                    (ADRESY['wsparcie'][j == 'en'], n['wsparcie']), (ITCH, 'itch.io'), (f'https://www.youtube.com/watch?v={YT}', 'YouTube')]
+                    (ADRESY['wsparcie'][j == 'en'], n['wsparcie']), (ITCH, 'itch.io'), (f'https://www.youtube.com/watch?v={YT}', 'YouTube'), (KAWA, '☕ ' + ('Postaw kawę' if j == 'pl' else 'Buy me a coffee'))]
     stopka = ' '.join(f'<a href="{h}">{t}</a>' for h, t in stopka_linki)
     licz = ''
     if licznik:  # hits.sh – ten sam identyfikator co dotąd, tylko na stronie głównej PL/EN
@@ -277,7 +277,8 @@ def zbuduj(j):
 <section class="sekcja pas"><div>{film(j)}<p class="male">{"Zwiastun uruchomi się dopiero po kliknięciu." if pl else "The trailer loads only after you click it."}</p></div>
 <div><h2>{"O co chodzi?" if pl else "What is it?"}</h2><p>{html.escape(t["kw_opis"])}</p></div></section>
 <section class="sekcja"><h2>{"Co jest w grze" if pl else "What's in the game"}</h2>{lista(t["kw_cechy"])}</section>
-<section class="sekcja"><h2>{"Platformy" if pl else "Platforms"}</h2><p>{html.escape(t["kw_platformy"])}</p><p><strong>{"Wkrótce także w Google Play" if pl else "Coming soon to Google Play"}</strong> {"– wersja na Androida przechodzi właśnie testy Google." if pl else "– the Android version is currently going through Google's testing."}</p></section>
+<section class="sekcja"><h2>{"Platformy" if pl else "Platforms"}</h2><p>{html.escape(t["kw_platformy"])}</p><p>{"Gra jest też w katalogu" if pl else "The game is also listed on"} <a href="https://yeoulgame.com/about/ub2dda14c">Yeoul Games</a> {"(koreański portal z grami niezależnymi; przycisk „Graj” prowadzi na itch.io)." if pl else "(a Korean indie games portal; its Play button leads to itch.io)."}</p>
+<p><strong>{"Wkrótce także w Google Play" if pl else "Coming soon to Google Play"}</strong> {"– wersja na Androida przechodzi właśnie testy Google." if pl else "– the Android version is currently going through Google's testing."}</p></section>
 <section class="sekcja"><h2>{"Postacie i bossowie" if pl else "Characters and bosses"}</h2><div class="karty stwory">{"".join(f'<div class="karta stwor">{obraz(f"/img/kwiat/{k}.webp", o)}<div><h3>{o}</h3><p class="male">{d}</p></div></div>' for k, o, d in (KWIAT_POSTACIE_PL if pl else KWIAT_POSTACIE_EN))}</div>
 <p>{"Leszy to prawdziwy stwór ze słowiańskich wierzeń – " if pl else "The Leshy is a real creature from Slavic folklore – "}<a href="{u("stwor_leszy", j)}">{"przeczytaj jego podanie" if pl else "read his legend"}</a>.</p></section>
 <section class="sekcja"><h2>{"Ilustracje z gry" if pl else "Illustrations from the game"}</h2>{galeria([("/img/kwiat/noc_kupaly.jpg", "Kwiat Paproci – Noc Kupały" if pl else "Fern Flower – Kupala Night"), ("/img/kwiat/biesiada.jpg", "Kwiat Paproci – biesiada w osadzie" if pl else "Fern Flower – a feast in the village")], "")}</section>
@@ -306,7 +307,7 @@ def zbuduj(j):
 <section class="sekcja"><h2>{"Status produkcji" if pl else "Development status"}</h2><p style="max-width:860px">{html.escape(t["zm_status"])}</p></section>
 <section class="sekcja"><h2>{"Zrzuty ze starszej wersji testowej" if pl else "Screenshots from an older test version"}</h2>
 {galeria([(f"/img/mgla_{s}.jpg", a) for s, a in t["zm_galeria"]], "Zrzuty ze starszej wersji testowej" if pl else "Older test version screenshots")}
-<div class="przyciski"><a class="btn" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></section>'''
+<div class="przyciski"><a class="btn" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a><a class="btn drugi" href="{KAWA}">☕ {"Wesprzyj powstawanie gry" if pl else "Support the game's development"}</a></div></section>'''
     pliki[u('mgla', j)] = strona('mgla', j,
         'Za Mgłą – zapowiedź słowiańskiej gry o zagrodzie i mgle | Seboklarus' if pl else 'The Mistvale Tales – upcoming Slavic farm and mist adventure | Seboklarus',
         'Za Mgłą – gra w produkcji: zagroda dziadka na wsi, wypady w mgłę z lampą i plecakiem, stwory z dawnych legend i klaser ze znaczkami.' if pl else
@@ -410,6 +411,7 @@ def zbuduj_stwory(j):
 <ul class="cechy"><li>🏡 {"W zagrodzie" if pl else "On the farm"}: {html.escape(v["zagroda" + e].replace("**", ""))}</li><li>🌫️ {"Na wypadzie w mgłę" if pl else "On trips into the mist"}: {html.escape(v["wypad" + e])}</li>
 <li>📻 {"Słówko dziadka" if pl else "Grandpa's note"}: <em>{html.escape(v["slowko" + e])}</em></li></ul>
 <div class="przyciski"><a class="btn" href="{u("mgla", j)}">{"O grze " + zm if pl else "About " + zm}</a><a class="btn drugi" href="{u("stwory", j)}">{"Wszystkie stwory" if pl else "All creatures"}</a></div>
+<p class="male">{"Podoba Ci się ten projekt? Możesz" if pl else "Enjoying this project? You can"} <a href="{KAWA}">{"postawić mi kawę ☕" if pl else "buy me a coffee ☕"}</a>.</p>
 <p>← <a href="{u("stwor_" + poprz, j)}">{nazwa(STWORY[poprz])}</a> · <a href="{u("stwor_" + nast, j)}">{nazwa(STWORY[nast])}</a> →</p></section>"""
         tyt = (f'{v["nazwa"]} – stwór ze słowiańskich wierzeń, podanie i pochodzenie | Seboklarus' if pl
                else f'{v["nazwa_en"]} – a creature from Slavic folklore: legend and origin | Seboklarus')
