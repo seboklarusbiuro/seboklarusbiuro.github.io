@@ -195,7 +195,7 @@ def gra_schema(j, klucz, nazwa, alt, opis, obraz, dostepna):
         s.update({'genre': ['Idle', 'Incremental', 'Clicker'], 'gamePlatform': ['Web browser', 'Android', 'Windows', 'Linux'],
                   'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD', 'url': ITCH_GRA},
                   'trailer': {'@type': 'VideoObject', 'name': 'Fern Flower – trailer', 'embedUrl': f'https://www.youtube.com/embed/{YT}',
-                              'thumbnailUrl': ADRES + f'/img/zwiastun_{j}.jpg', 'uploadDate': '2026-11-15',
+                              'thumbnailUrl': ADRES + f'/img/zwiastun_{j}.jpg', 'uploadDate': '2026-11-15T00:00:00+01:00',
                               'description': T[j]['kw_haslo']}})
     return s
 
