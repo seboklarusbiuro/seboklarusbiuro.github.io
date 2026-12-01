@@ -32,5 +32,6 @@ Gry Seboklarusa czerpią ze stylu kurpiowskiego – z jego kolorów i zdobień �
 
 - Aleksandra Szymańska, **„Stroje kurpiowskie z Puszczy Białej”**, Narodowy Instytut Kultury i Dziedzictwa Wsi, 2022: https://archiwum.nikidw.edu.pl/2022/08/03/stroje-kurpiowskie-z-puszczy-bialej/
 - **„Kurpiowska wycinanka ludowa”**, Narodowy Instytut Kultury i Dziedzictwa Wsi: https://archiwum.nikidw.edu.pl/2022/08/05/kurpiowska-wycinanka-ludowa/
+- **„Kultura Kurpiów Białych – strój, haft, wycinanka i obrzędy”**, portal turystyczny Moje Pułtusk: https://mojpultusk.pl/zwiedzaj/kultura-kurpiow-bialych/
 - Krzysztof Braun, **„Kurpie. Antropologiczno-historyczne studium kształtowania się tożsamości mieszkańców Puszczy Zielonej”**, Wydawnictwa Uniwersytetu Warszawskiego, 2025: https://etnologia.uw.edu.pl/instytut/publikacje/kurpie-antropologiczno-historyczne-studium-ksztaltowania-sie-tozsamosci
 - Narodowy Instytut Kultury i Dziedzictwa Wsi, **„Palma wielkanocna – symbolika, obrzędy, zwyczaje”**: https://archiwum.nikidw.edu.pl/2021/03/22/palma-wielkanocna-symbolika-obrzedy-zwyczaje/

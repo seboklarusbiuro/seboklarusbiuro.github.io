@@ -32,5 +32,6 @@ Seboklarus's games draw on the Kurpie style – its colours and ornaments – co
 
 - Aleksandra Szymańska, **"Stroje kurpiowskie z Puszczy Białej"** (Kurpie costumes from the Biała Forest), National Institute of Rural Culture and Heritage, 2022: https://archiwum.nikidw.edu.pl/2022/08/03/stroje-kurpiowskie-z-puszczy-bialej/
 - **"Kurpiowska wycinanka ludowa"** (Kurpie folk paper cut-outs), National Institute of Rural Culture and Heritage: https://archiwum.nikidw.edu.pl/2022/08/05/kurpiowska-wycinanka-ludowa/
+- **"Kultura Kurpiów Białych – strój, haft, wycinanka i obrzędy"** (The culture of the White Kurpie – costume, embroidery, paper cut-outs and rites), Moje Pułtusk tourist portal: https://mojpultusk.pl/zwiedzaj/kultura-kurpiow-bialych/
 - Krzysztof Braun, **"Kurpie. Antropologiczno-historyczne studium kształtowania się tożsamości mieszkańców Puszczy Zielonej"**, University of Warsaw Press, 2025: https://etnologia.uw.edu.pl/instytut/publikacje/kurpie-antropologiczno-historyczne-studium-ksztaltowania-sie-tozsamosci
 - National Institute of Rural Culture and Heritage, **"Palma wielkanocna – symbolika, obrzędy, zwyczaje"** (The Easter palm – symbolism, rites, customs): https://archiwum.nikidw.edu.pl/2021/03/22/palma-wielkanocna-symbolika-obrzedy-zwyczaje/
