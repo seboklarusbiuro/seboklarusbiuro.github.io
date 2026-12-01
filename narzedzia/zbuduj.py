@@ -210,9 +210,13 @@ def lista(el):
     return '<ul class="cechy">' + ''.join(f'<li>{html.escape(x)}</li>' for x in el) + '</ul>'
 
 
-def wpis(t, naglowek='h3'):
-    return (f'<article class="wpis"><span class="tag">{t["wpis_data"]}</span><{naglowek}>{t["wpis_tytul"]}</{naglowek}>'
-            f'<p>{html.escape(t["wpis_tekst"])}</p><p class="male">{html.escape(t["wpis_dodatki"])}</p></article>')
+AKTUALNOSCI = json.load(open('dane/aktualnosci.json', encoding='utf-8'))  # najnowsze na górze; dopisywać przy każdej zmianie strony
+
+
+def wpis(w, j, naglowek='h3'):
+    t, d = w[j], w['data']
+    return (f'<article class="wpis"><span class="tag">{d[8:10]}.{d[5:7]}.{d[:4]}</span><{naglowek}>{html.escape(t["tytul"])}</{naglowek}>'
+            f'<p>{html.escape(t["tekst"])}</p><p><a href="{u(w["link"], j)}">{html.escape(t["link"])} →</a></p></article>')
 
 
 def osoba():
@@ -262,7 +266,7 @@ def zbuduj(j):
 <h3>{zm}</h3><p>{"Zagroda dziadka Antoniego, dziwna mgła i stwory z dawnych legend, które zawierają z Tobą przymierza." if pl else "Grandpa Antoni's farm, a strange mist and creatures from old legends who make pacts with you."}</p>
 <div class="przyciski"><a class="btn" href="{u("mgla", j)}">{"Zapowiedź gry" if pl else "Game preview"}</a><a class="btn drugi" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></div></article>
 </div></section>
-<section class="sekcja" id="aktualnosci"><h2>{"Ostatnia aktualność" if pl else "Latest news"}</h2>{wpis(t)}<p><a href="{u("nowosci", j)}">{"Wszystkie aktualności" if pl else "All news"} →</a></p></section>
+<section class="sekcja" id="aktualnosci"><h2>{"Ostatnie aktualności" if pl else "Latest news"}</h2><div class="wpisy">{"".join(wpis(w, j) for w in AKTUALNOSCI[:2])}</div><p><a href="{u("nowosci", j)}">{"Wszystkie aktualności" if pl else "All news"} →</a></p></section>
 <section class="sekcja" id="autor"><h2>{"Kto to robi?" if pl else "Who makes these?"}</h2><p style="max-width:860px">{html.escape(t["autor"])}</p><p><a href="{u("autor", j)}">{n["autor"]} →</a></p></section>
 <section class="sekcja" id="kontakt"><div class="karty">
 <div class="karta tekst" id="wsparcie"><h2>{"Wesprzyj twórcę" if pl else "Support the creator"}</h2><p>{html.escape(t["wsparcie"])}</p><a class="btn" href="{u("wsparcie", j)}">{n["wsparcie"]}</a></div>
@@ -328,7 +332,7 @@ def zbuduj(j):
 
     # ---- Aktualności ----
     tresc = f'''<section class="naglowek"><h1>{n["nowosci"]}</h1><p>{"Nowości z produkcji gier Seboklarusa." if pl else "News from Seboklarus game development."}</p></section>
-<section class="sekcja">{wpis(t, "h2")}</section>'''
+<section class="sekcja wpisy">{"".join(wpis(w, j, "h2") for w in AKTUALNOSCI)}</section>'''
     pliki[u('nowosci', j)] = strona('nowosci', j, 'Aktualności – Seboklarus' if pl else 'News – Seboklarus',
         'Aktualności z produkcji gier Kwiat Paproci i Za Mgłą: nowe wersje i poprawki.' if pl else 'News about Fern Flower and The Mistvale Tales: new versions and fixes.', tresc)
 
