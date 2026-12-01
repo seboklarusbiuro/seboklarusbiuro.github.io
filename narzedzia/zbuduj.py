@@ -17,18 +17,23 @@ ADRESY = {
     'nowosci': ('/aktualnosci/', '/en/news/'), 'autor': ('/o-tworcy/', '/en/about/'), 'wsparcie': ('/wsparcie/', '/en/support/'),
     'kontakt': ('/kontakt/', '/en/contact/'), 'prywatnosc': ('/prywatnosc.html', '/en/privacy/'),
     'stwory': ('/stwory/', '/en/creatures/'), 'muzyka': ('/muzyka/', '/en/music/'),
+    'legendy': ('/legendy/', '/en/legends/'),
 }
+# artykuły: (plik w dane/artykuly bez .pl/.en.md, adres PL, adres EN, obraz, data publikacji)
+ARTYKULY = [('kwiat-paproci-noc-kupaly', 'kwiat-paproci-noc-kupaly', 'fern-flower-kupala-night', '/img/kwiat/noc_kupaly.jpg', '2026-12-01')]
+for _a in ARTYKULY:
+    ADRESY['art_' + _a[0]] = (f'/legendy/{_a[1]}/', f'/en/legends/{_a[2]}/')
 STWORY = json.load(open('dane/stwory_za_mgla.json', encoding='utf-8'))  # z klasera gry Za Mgłą (zatwierdzone teksty)
 SLUG = {'ogniki': ('bledne-ogniki', 'will-o-the-wisps')}
 for _k, _v in STWORY.items():
     _pl, _en = SLUG.get(_k, (_k, re.sub(r'[^a-z]+', '-', _v['nazwa_en'].lower()).strip('-')))
     ADRESY['stwor_' + _k] = (f'/stwory/{_pl}/', f'/en/creatures/{_en}/')
-MENU = ['kwiat', 'mgla', 'stwory', 'muzyka', 'nowosci', 'autor', 'wsparcie', 'kontakt']
+MENU = ['kwiat', 'mgla', 'legendy', 'stwory', 'muzyka', 'nowosci', 'autor', 'wsparcie', 'kontakt']
 NAZWY = {
     'pl': {'glowna': 'Start', 'kwiat': 'Kwiat Paproci', 'mgla': 'Za Mgłą', 'nowosci': 'Aktualności', 'autor': 'O twórcy',
-           'wsparcie': 'Wsparcie', 'kontakt': 'Kontakt', 'stwory': 'Stwory', 'muzyka': 'Muzyka', 'prywatnosc': 'Polityka prywatności'},
+           'wsparcie': 'Wsparcie', 'kontakt': 'Kontakt', 'stwory': 'Stwory', 'muzyka': 'Muzyka', 'legendy': 'Legendy', 'prywatnosc': 'Polityka prywatności'},
     'en': {'glowna': 'Home', 'kwiat': 'Fern Flower', 'mgla': 'The Mistvale Tales', 'nowosci': 'News', 'autor': 'About',
-           'wsparcie': 'Support', 'kontakt': 'Contact', 'stwory': 'Creatures', 'muzyka': 'Music', 'prywatnosc': 'Privacy policy'},
+           'wsparcie': 'Support', 'kontakt': 'Contact', 'stwory': 'Creatures', 'muzyka': 'Music', 'legendy': 'Legends', 'prywatnosc': 'Privacy policy'},
 }
 ROZMIARY = {}  # wypełniane z plików, żeby width/height były prawdziwe
 
@@ -280,6 +285,7 @@ def zbuduj(j):
 <section class="sekcja"><h2>{"Platformy" if pl else "Platforms"}</h2><p>{html.escape(t["kw_platformy"])}</p><p>{"Gra jest też w katalogu" if pl else "The game is also listed on"} <a href="https://yeoulgame.com/about/ub2dda14c">Yeoul Games</a> {"(koreański portal z grami niezależnymi; przycisk „Graj” prowadzi na itch.io)." if pl else "(a Korean indie games portal; its Play button leads to itch.io)."}</p>
 <p><strong>{"Wkrótce także w Google Play" if pl else "Coming soon to Google Play"}</strong> {"– wersja na Androida przechodzi właśnie testy Google." if pl else "– the Android version is currently going through Google's testing."}</p></section>
 <section class="sekcja"><h2>{"Postacie i bossowie" if pl else "Characters and bosses"}</h2><div class="karty stwory">{"".join(f'<div class="karta stwor">{obraz(f"/img/kwiat/{k}.webp", o)}<div><h3>{o}</h3><p class="male">{d}</p></div></div>' for k, o, d in (KWIAT_POSTACIE_PL if pl else KWIAT_POSTACIE_EN))}</div>
+<p>{"Skąd się wzięła legenda o kwiecie paproci? " if pl else "Where does the fern flower legend come from? "}<a href="{u("art_kwiat-paproci-noc-kupaly", j)}">{"Kwiat paproci i Noc Kupały – legenda" if pl else "The fern flower and Kupala Night – the legend"}</a>.</p>
 <p>{"Leszy to prawdziwy stwór ze słowiańskich wierzeń – " if pl else "The Leshy is a real creature from Slavic folklore – "}<a href="{u("stwor_leszy", j)}">{"przeczytaj jego podanie" if pl else "read his legend"}</a>.</p></section>
 <section class="sekcja"><h2>{"Muzyka" if pl else "Music"}</h2><p>{"Posłuchaj wszystkich 8 utworów z gry" if pl else "Listen to all 8 tracks from the game"} – <a href="{u("muzyka", j)}">{"muzyka z gier" if pl else "music from the games"}</a>.</p></section>
 <section class="sekcja"><h2>{"Ilustracje z gry" if pl else "Illustrations from the game"}</h2>{galeria([("/img/kwiat/noc_kupaly.jpg", "Kwiat Paproci – Noc Kupały" if pl else "Fern Flower – Kupala Night"), ("/img/kwiat/biesiada.jpg", "Kwiat Paproci – biesiada w osadzie" if pl else "Fern Flower – a feast in the village")], "")}</section>
@@ -460,6 +466,56 @@ def zbuduj_muzyka(j):
         "Listen to the music from Seboklarus's games: Slavic folk tracks from Fern Flower and songs from The Mistvale Tales. Made with the help of AI (Suno).", tresc)}
 
 
+def md_html(tekst):
+    """Prosty Markdown artykułów: #, ##, listy „- ”, **pogrubienie**, gołe adresy → linki. Zwraca (tytuł, html)."""
+    def linia(t):
+        t = html.escape(t, quote=False)
+        t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
+        return re.sub(r'(https?://[^\s<]+)', r'<a href="\1">\1</a>', t)
+    tytul, out, lista = '', [], False
+    for blok in tekst.strip().split('\n\n'):
+        b = blok.strip()
+        if b.startswith('# '):
+            tytul = b[2:].strip(); continue
+        if b.startswith('## '):
+            out.append(f'<h2>{linia(b[3:])}</h2>')
+        elif b.startswith('- '):
+            out.append('<ul class="zrodla">' + ''.join(f'<li>{linia(x[2:])}</li>' for x in b.split('\n') if x.startswith('- ')) + '</ul>')
+        else:
+            out.append(f'<p>{linia(" ".join(b.split()))}</p>')
+    return tytul, '\n'.join(out)
+
+
+def zbuduj_legendy(j):
+    pl, n = j == 'pl', NAZWY[j]
+    pliki, karty = {}, ''
+    for plik, _, _, obr, data in ARTYKULY:
+        tytul, tresc_art = md_html(open(f'dane/artykuly/{plik}.{j}.md', encoding='utf-8').read())
+        klucz = 'art_' + plik
+        krotki = tytul.split(' – ')[0]
+        opis = re.sub('<[^>]+>', '', tresc_art.split('</p>')[0])[:155].rsplit(' ', 1)[0] + '…'
+        nav, sch = okruszki(j, [(n['legendy'], u('legendy', j)), (krotki, None)])
+        art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': tytul, 'image': ADRES + obr, 'datePublished': data,
+               'inLanguage': j, 'author': osoba(), 'mainEntityOfPage': ADRES + u(klucz, j)}
+        tresc = f"""<section class="naglowek">{nav}<h1>{html.escape(tytul)}</h1><p class="male">{"Opublikowano" if pl else "Published"}: {data[8:10]}.{data[5:7]}.{data[:4]} · Seboklarus</p></section>
+<section class="sekcja artykul">{obraz(obr, krotki, lazy=False, szer=800)}
+{tresc_art}
+<p class="male">{"Tekst przygotowany z pomocą AI (ChatGPT i Claude) na podstawie podanych źródeł; źródła sprawdziliśmy." if pl else "Text prepared with the help of AI (ChatGPT and Claude) based on the sources listed; we checked the sources."}</p>
+<div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{n["kwiat"]}</a><a class="btn drugi" href="{u("stwory", j)}">{"Stwory ze słowiańskich wierzeń" if pl else "Creatures from Slavic folklore"}</a></div>
+<p class="male">{"Podobają Ci się takie teksty? Możesz" if pl else "Enjoy articles like this? You can"} <a href="{KAWA}">{"postawić mi kawę ☕" if pl else "buy me a coffee ☕"}</a>.</p></section>"""
+        pliki[u(klucz, j)] = strona(klucz, j, f'{tytul} | Seboklarus', opis, tresc, [sch, art], obraz_og=ADRES + obr, aktywny='legendy')
+        karty += f'<a class="karta stwor" href="{u(klucz, j)}">{obraz(obr, krotki, szer=640)}<div><h3>{html.escape(krotki)}</h3><p class="male">{html.escape(opis)}</p></div></a>'
+    nav, sch = okruszki(j, [(n['legendy'], None)])
+    tresc = f"""<section class="naglowek">{nav}<h1>{"Słowiańskie legendy, baśnie i wierzenia" if pl else "Slavic legends, folk tales and beliefs"}</h1>
+<p>{"Dawne podania, które zainspirowały nasze gry – opowiedziane własnymi słowami, ze źródłami. Zawsze oddzielamy to, co mówi legenda, od tego, co wymyśliliśmy w grze." if pl else "Old folk tales that inspired our games – retold in our own words, with sources. We always keep what the legend says separate from what we made up for the game."}</p></section>
+<section class="sekcja"><div class="karty">{karty}</div></section>
+<section class="sekcja"><h2>{"Stwory ze słowiańskich wierzeń" if pl else "Creatures from Slavic folklore"}</h2><p>{"Domowik, Leszy, Kłobuk, Licho i inni – 15 stworów z podaniami:" if pl else "Domovoi, Leshy, Klobuk, Likho and others – 15 creatures with their legends:"} <a href="{u("stwory", j)}">{n["stwory"]}</a>.</p></section>"""
+    pliki[u('legendy', j)] = strona('legendy', j, 'Słowiańskie legendy, baśnie i wierzenia | Seboklarus' if pl else 'Slavic legends, folk tales and beliefs | Seboklarus',
+        'Słowiańskie legendy i wierzenia, które zainspirowały gry Kwiat Paproci i Za Mgłą: kwiat paproci, Noc Kupały i stwory z podań – własnymi słowami, ze źródłami.' if pl else
+        'Slavic legends and beliefs that inspired Fern Flower and The Mistvale Tales: the fern flower, Kupala Night and folk creatures – in our own words, with sources.', tresc, [sch])
+    return pliki
+
+
 def strona_404():
     return f'''<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -480,7 +536,7 @@ def main():
     lekki('/img/kwiat_ikona.png', 72, 'png')
     for plik in ('/img/kwiat_tlo.jpg', '/img/mgla_start.jpg'):
         lekki(plik, 960); lekki(plik, 1920)
-    pliki = {**zbuduj('pl'), **zbuduj('en'), **zbuduj_stwory('pl'), **zbuduj_stwory('en'), **zbuduj_muzyka('pl'), **zbuduj_muzyka('en'), '/en/privacy/': polityka_en(), '/404.html': strona_404()}
+    pliki = {**zbuduj('pl'), **zbuduj('en'), **zbuduj_stwory('pl'), **zbuduj_stwory('en'), **zbuduj_muzyka('pl'), **zbuduj_muzyka('en'), **zbuduj_legendy('pl'), **zbuduj_legendy('en'), '/en/privacy/': polityka_en(), '/404.html': strona_404()}
     for adres, tresc in pliki.items():
         sciezka = adres.lstrip('/') + ('index.html' if adres.endswith('/') else '')
         os.makedirs(os.path.dirname(sciezka) or '.', exist_ok=True)
