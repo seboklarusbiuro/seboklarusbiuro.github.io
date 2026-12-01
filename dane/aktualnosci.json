@@ -1,6 +1,20 @@
 [
  {
   "data": "2026-12-01",
+  "link": "mgla",
+  "pl": {
+   "tytul": "Nowa postać w Za Mgłą: kucharz Robert „Mordeczka” Kucharski",
+   "tekst": "Do Leszydołu wraca były kucharz wojskowy – wesołek i śmieszek w okularach w serduszka, który do każdego mówi „mordeczko”. Już w pierwszym akcie stawia we wsi kuchnię polową: zna się na gotowaniu i na walce z tym, co czai się w mgle. Buziaczki!",
+   "link": "Mieszkańcy wsi"
+  },
+  "en": {
+   "tytul": "New character in The Mistvale Tales: Robert “Mordeczka” Kucharski, the army cook",
+   "tekst": "A former army cook comes back to Leszydół – a cheerful joker in heart-shaped sunglasses who calls everyone “mordeczko” (Polish for “buddy”). Already in the first act he sets up a field kitchen in the village: he knows all about cooking and about fighting what lurks in the mist.",
+   "link": "Meet the villagers"
+  }
+ },
+ {
+  "data": "2026-12-01",
   "link": "legendy",
   "pl": {
    "tytul": "Nowy dział: Legendy",

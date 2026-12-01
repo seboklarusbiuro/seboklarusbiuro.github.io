@@ -241,9 +241,9 @@ KWIAT_POSTACIE_PL = [('szeptucha', 'Szeptucha', 'zielarka z chatki, zna dawne op
 KWIAT_POSTACIE_EN = [('szeptucha', 'The Wise Woman', 'a herbalist who knows old tales and herbs'), ('leszy_1', 'The Leshy', 'the first boss – the forest spirit'),
                      ('pan_puszczy_1', 'The Forest Lord', 'the oldest of the Leshies, waiting in the heart of the forest'), ('straznik_portret', 'The Root Guardian', 'boss of the Ancient Forest'),
                      ('sroka_1', 'The Magpie', 'steals shiny things'), ('wiewiorka_1', 'The Squirrel', 'runs around the forest'), ('lis_ziewa', 'The Fox', 'naps in the village')]
-MIESZKANCY_PL = [('soltys_andrzej', 'Sołtys Andrzej Perapowski'), ('babcia', 'Babcia Helena Kowalska'), ('szeptucha', 'Szeptucha Jadwiga „Jarzębina”'),
+MIESZKANCY_PL = [('soltys_andrzej', 'Sołtys Andrzej Perapowski'), ('robert_kucharz', 'Kucharz Robert „Mordeczka” Kucharski'), ('babcia', 'Babcia Helena Kowalska'), ('szeptucha', 'Szeptucha Jadwiga „Jarzębina”'),
                  ('kowal', 'Kowal Bartłomiej „Baryła”'), ('handlarz', 'Handlarz Seweryn „Sęk”'), ('gospodyni', 'Gospodyni Maryśka Wrona'), ('traktorzysta', 'Traktorzysta Kamil „Korek”')]
-MIESZKANCY_EN = [('soltys_andrzej', 'Mayor Andrzej Perapowski'), ('babcia', 'Granny Helena Kowalska'), ('szeptucha', 'Jadwiga “Jarzębina”, the village wise woman'),
+MIESZKANCY_EN = [('soltys_andrzej', 'Mayor Andrzej Perapowski'), ('robert_kucharz', 'Robert “Mordeczka” Kucharski, the army cook'), ('babcia', 'Granny Helena Kowalska'), ('szeptucha', 'Jadwiga “Jarzębina”, the village wise woman'),
                  ('kowal', 'Bartłomiej “Baryła”, the blacksmith'), ('handlarz', 'Seweryn “Sęk”, the trader'), ('gospodyni', 'Maryśka Wrona, the housewife'), ('traktorzysta', 'Kamil “Korek”, the tractor driver')]
 
 
