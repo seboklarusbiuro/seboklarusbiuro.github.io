@@ -20,7 +20,10 @@ ADRESY = {
     'legendy': ('/legendy/', '/en/legends/'),
 }
 # artykuły: (plik w dane/artykuly bez .pl/.en.md, adres PL, adres EN, obraz, data publikacji)
-ARTYKULY = [('kwiat-paproci-noc-kupaly', 'kwiat-paproci-noc-kupaly', 'fern-flower-kupala-night', '/img/kwiat/noc_kupaly.jpg', '2026-12-01')]
+ARTYKULY = [('kwiat-paproci-noc-kupaly', 'kwiat-paproci-noc-kupaly', 'fern-flower-kupala-night', '/img/kwiat/noc_kupaly.jpg', '2026-12-01'),
+            ('leszy-pan-lasu', 'leszy-pan-lasu', 'leshy-lord-of-the-forest', '/img/kwiat/pan_puszczy_1.webp', '2026-12-01'),
+            ('domowik-duchy-domu', 'domowik-duchy-domu', 'domovoi-house-spirits', '/img/stwory/domowik.webp', '2026-12-01'),
+            ('kurpie-puszcza-biala', 'kurpie-puszcza-biala', 'kurpie-biala-forest-folklore', '/img/mgla_start.jpg', '2026-12-01')]
 for _a in ARTYKULY:
     ADRESY['art_' + _a[0]] = (f'/legendy/{_a[1]}/', f'/en/legends/{_a[2]}/')
 STWORY = json.load(open('dane/stwory_za_mgla.json', encoding='utf-8'))  # z klasera gry Za Mgłą (zatwierdzone teksty)
@@ -396,6 +399,9 @@ def okruszki(j, ogniwa):
     return f'<nav class="okruszki" aria-label="{"Ścieżka" if j == "pl" else "Breadcrumb"}">{li}</nav>', sch
 
 
+ART_STWORA = {'leszy': 'leszy-pan-lasu', 'borowy': 'leszy-pan-lasu', 'domowik': 'domowik-duchy-domu', 'uboze': 'domowik-duchy-domu', 'skrzat': 'domowik-duchy-domu', 'kikimora': 'domowik-duchy-domu'}
+
+
 def zbuduj_stwory(j):
     pl, n = j == 'pl', NAZWY[j]
     e = '' if pl else '_en'
@@ -418,6 +424,7 @@ def zbuduj_stwory(j):
 <section class="sekcja"><h2>{"W grze " + zm if pl else "In " + zm}</h2><p class="male">{"To już fikcja gry, nie część wierzenia." if pl else "This part is game fiction, not part of the folk belief."}</p>
 <ul class="cechy"><li>🏡 {"W zagrodzie" if pl else "On the farm"}: {html.escape(v["zagroda" + e].replace("**", ""))}</li><li>🌫️ {"Na wypadzie w mgłę" if pl else "On trips into the mist"}: {html.escape(v["wypad" + e])}</li>
 <li>📻 {"Słówko dziadka" if pl else "Grandpa's note"}: <em>{html.escape(v["slowko" + e])}</em></li></ul>
+{f'<p>📜 {"Więcej w artykule" if pl else "More in the article"}: <a href="{u("art_" + ART_STWORA[k], j)}">{("Leszy – pan lasu" if pl else "The Leshy – lord of the forest") if ART_STWORA[k] == "leszy-pan-lasu" else ("Domowik i duchy domu" if pl else "The Domovoi and house spirits")}</a></p>' if k in ART_STWORA else ""}
 <div class="przyciski"><a class="btn" href="{u("mgla", j)}">{"O grze " + zm if pl else "About " + zm}</a><a class="btn drugi" href="{u("stwory", j)}">{"Wszystkie stwory" if pl else "All creatures"}</a></div>
 <p class="male">{"Podoba Ci się ten projekt? Możesz" if pl else "Enjoying this project? You can"} <a href="{KAWA}">{"postawić mi kawę ☕" if pl else "buy me a coffee ☕"}</a>.</p>
 <p>← <a href="{u("stwor_" + poprz, j)}">{nazwa(STWORY[poprz])}</a> · <a href="{u("stwor_" + nast, j)}">{nazwa(STWORY[nast])}</a> →</p></section>"""
@@ -471,7 +478,8 @@ def md_html(tekst):
     def linia(t):
         t = html.escape(t, quote=False)
         t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
-        return re.sub(r'(https?://[^\s<]+)', r'<a href="\1">\1</a>', t)
+        t = re.sub(r'\[([^\]]+)\]\((/[^)\s]*)\)', r'<a href="\2">\1</a>', t)
+        return re.sub(r'(?<!href=")(https?://[^\s<]+)', r'<a href="\1">\1</a>', t)
     tytul, out, lista = '', [], False
     for blok in tekst.strip().split('\n\n'):
         b = blok.strip()
@@ -493,7 +501,7 @@ def zbuduj_legendy(j):
         tytul, tresc_art = md_html(open(f'dane/artykuly/{plik}.{j}.md', encoding='utf-8').read())
         klucz = 'art_' + plik
         krotki = tytul.split(' – ')[0]
-        opis = re.sub('<[^>]+>', '', tresc_art.split('</p>')[0])[:155].rsplit(' ', 1)[0] + '…'
+        opis = re.sub('<[^>]+>', '', tresc_art.split('</p>')[0])[:155].rsplit(' ', 1)[0].rstrip('.,;:–') + '…'
         nav, sch = okruszki(j, [(n['legendy'], u('legendy', j)), (krotki, None)])
         art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': tytul, 'image': ADRES + obr, 'datePublished': data,
                'inLanguage': j, 'author': osoba(), 'mainEntityOfPage': ADRES + u(klucz, j)}
@@ -504,7 +512,7 @@ def zbuduj_legendy(j):
 <div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{n["kwiat"]}</a><a class="btn drugi" href="{u("stwory", j)}">{"Stwory ze słowiańskich wierzeń" if pl else "Creatures from Slavic folklore"}</a></div>
 <p class="male">{"Podobają Ci się takie teksty? Możesz" if pl else "Enjoy articles like this? You can"} <a href="{KAWA}">{"postawić mi kawę ☕" if pl else "buy me a coffee ☕"}</a>.</p></section>"""
         pliki[u(klucz, j)] = strona(klucz, j, f'{tytul} | Seboklarus', opis, tresc, [sch, art], obraz_og=ADRES + obr, aktywny='legendy')
-        karty += f'<a class="karta stwor" href="{u(klucz, j)}">{obraz(obr, krotki, szer=640)}<div><h3>{html.escape(krotki)}</h3><p class="male">{html.escape(opis)}</p></div></a>'
+        karty += f'<a class="karta stwor legenda" href="{u(klucz, j)}">{obraz(obr, krotki, szer=640)}<div><h3>{html.escape(krotki)}</h3><p class="male">{html.escape(opis)}</p></div></a>'
     nav, sch = okruszki(j, [(n['legendy'], None)])
     tresc = f"""<section class="naglowek">{nav}<h1>{"Słowiańskie legendy, baśnie i wierzenia" if pl else "Slavic legends, folk tales and beliefs"}</h1>
 <p>{"Dawne podania, które zainspirowały nasze gry – opowiedziane własnymi słowami, ze źródłami. Zawsze oddzielamy to, co mówi legenda, od tego, co wymyśliliśmy w grze." if pl else "Old folk tales that inspired our games – retold in our own words, with sources. We always keep what the legend says separate from what we made up for the game."}</p></section>
