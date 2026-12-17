@@ -156,7 +156,7 @@ def u(klucz, j):
 T = {
  'pl': dict(
   kw_haslo='Słowiańska gra idle. Rąb zaczarowany las, odbuduj osadę, pokonaj Leszego i znajdź kwiat paproci w Noc Kupały.',
-  kw_platformy='Przeglądarka (też iPhone) · Android · Windows · Linux — bez rejestracji; wersje z itch.io są bez reklam.',
+  kw_platformy='Android – za darmo w Google Play, bez rejestracji.',
   kw_opis='Jesteś drwalem w starej słowiańskiej puszczy. Stukasz w drzewa, celujesz w złote pole, zatrudniasz drwali, a las powoli zdradza swoje tajemnice. Gra toczy się dalej, nawet gdy ją wyłączysz – wracasz kilka razy dziennie i patrzysz, co urosło.',
   kw_cechy=['🪓 złote ciosy z serią aż do ×6 i drwale pomocnicy', '🏡 osada, która ożywa – ludzie, zwierzęta, Kamienny Gródek',
             '🦊 sroka, wiewiórka, lis, świetliki, burze i cztery pory roku', '🌳 kamieniołom, jagodowa polana i Pradawny Las',
@@ -181,7 +181,7 @@ T = {
  ),
  'en': dict(
   kw_haslo='A Slavic idle game. Chop an enchanted forest, rebuild the village, defeat the Leshy and find the legendary fern flower on Kupala Night.',
-  kw_platformy='Browser (iPhone too) · Android · Windows · Linux — no sign-up; the itch.io versions have no ads.',
+  kw_platformy='Android – free on Google Play, no sign-up.',
   kw_opis="You are a woodcutter in an old Slavic forest. Tap the trees, aim for the golden zone, hire woodcutters and slowly uncover the secrets of the woods. The game keeps going while you're away – come back a few times a day and see what has grown.",
   kw_cechy=['🪓 golden hits with streaks up to ×6 and helpful woodcutters', '🏡 a village that comes alive – people, animals, a Stone Stronghold',
             '🦊 magpie, squirrel, fox, fireflies, storms and four seasons', '🌳 quarry, berry glade and the Ancient Forest',
@@ -229,7 +229,7 @@ def gra_schema(j, klucz, nazwa, alt, opis, obraz, dostepna):
          'image': ADRES + obraz, 'description': opis, 'inLanguage': j, 'author': osoba()}
     if dostepna:
         s.update({'genre': ['Idle', 'Incremental', 'Clicker'], 'gamePlatform': ['Web browser', 'Android', 'Windows', 'Linux'],
-                  'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD', 'url': ITCH_GRA},
+                  'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD', 'url': PLAY},
                   'trailer': {'@type': 'VideoObject', 'name': 'Fern Flower – trailer', 'embedUrl': f'https://www.youtube.com/embed/{YT}',
                               'thumbnailUrl': ADRES + f'/img/zwiastun_{j}.jpg', 'uploadDate': '2026-11-15T00:00:00+01:00',
                               'description': T[j]['kw_haslo']}})
@@ -261,8 +261,8 @@ def zbuduj(j):
 <a class="btn" href="#gry">{"Odkryj gry" if pl else "Discover the games"}</a></div></section>
 <section class="sekcja" id="gry"><h2>{"Nasze gry" if pl else "Our games"}</h2><div class="karty">
 <article class="karta" id="kwiat">{obraz("/img/kwiat_okladka.jpg", kw, szer=800)}<div><span class="tag">{"Dostępna · idle" if pl else "Available · idle"}</span>
-<h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><p class="male">{"Teraz także w Google Play!" if pl else "Now also on Google Play!"}</p><div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a>
-<a class="btn drugi" href="{ITCH_GRA}">{"Zagraj za darmo na itch.io" if pl else "Play free on itch.io"}</a><a class="btn drugi" href="{PLAY}">Google Play</a></div></div></article>
+<h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><p class="male">{"Teraz także w Google Play!" if pl else "Now also on Google Play!"}</p><div class="przyciski"><a class="btn" href="{PLAY}">▶ {"Pobierz z Google Play" if pl else "Get it on Google Play"}</a><a class="btn drugi" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a></div>
+<p class="male">{"Też na <a href=\"" + ITCH_GRA + "\">itch.io</a>: w przeglądarce (też na iPhonie), Windows, Linux i plik APK." if pl else "Also on <a href=\"" + ITCH_GRA + "\">itch.io</a>: in the browser (iPhone too), Windows, Linux and an APK file."}</p></div></article>
 <article class="karta" id="mgla">{obraz("/img/mgla_start.jpg", zm + (" – zagroda dziadka we mgle, ekran startowy gry" if pl else " – grandpa's farm in the mist, the game's title screen"), szer=800)}<div><span class="tag">{"W produkcji · zagroda i wypady w mgłę" if pl else "In development · farm and trips into the mist"}</span>
 <h3>{zm}</h3><p>{"Zagroda dziadka Antoniego, dziwna mgła i stwory z dawnych legend, które zawierają z Tobą przymierza." if pl else "Grandpa Antoni's farm, a strange mist and creatures from old legends who make pacts with you."}</p>
 <div class="przyciski"><a class="btn" href="{u("mgla", j)}">{"Zapowiedź gry" if pl else "Game preview"}</a><a class="btn drugi" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></div></article>
@@ -285,13 +285,14 @@ def zbuduj(j):
     logo = obraz(f'/img/kwiat_logo_{j}.webp', '', lazy=False, klasa='logo')
     tresc = f'''<section class="hero" aria-labelledby="h1"><div>{logo}
 <h1 id="h1">{kw}{"" if pl else " <small>(Kwiat Paproci)</small>"}</h1><p>{html.escape(t["kw_haslo"])}</p>
-<div class="przyciski"><a class="btn" href="{ITCH_GRA}">▶ {"Graj za darmo na itch.io" if pl else "Play for free on itch.io"}</a><a class="btn drugi" href="{PLAY}">{"Pobierz z Google Play" if pl else "Get it on Google Play"}</a></div>
+<a class="btn" href="{PLAY}">▶ {"Pobierz za darmo z Google Play" if pl else "Get it free on Google Play"}</a>
 <p class="male">{html.escape(t["kw_platformy"])}</p></div></section>
 <section class="sekcja pas"><div>{film(j)}<p class="male">{"Zwiastun uruchomi się dopiero po kliknięciu." if pl else "The trailer loads only after you click it."}</p></div>
 <div><h2>{"O co chodzi?" if pl else "What is it?"}</h2><p>{html.escape(t["kw_opis"])}</p></div></section>
 <section class="sekcja"><h2>{"Co jest w grze" if pl else "What's in the game"}</h2>{lista(t["kw_cechy"])}</section>
 <section class="sekcja"><h2>{"Platformy" if pl else "Platforms"}</h2><p>{html.escape(t["kw_platformy"])}</p><p>{"Gra jest też w katalogu" if pl else "The game is also listed on"} <a href="https://yeoulgame.com/about/ub2dda14c">Yeoul Games</a> {"(koreański portal z grami niezależnymi; przycisk „Graj” prowadzi na itch.io)." if pl else "(a Korean indie games portal; its Play button leads to itch.io)."}</p>
-<p><strong><a href="{PLAY}">{"Kwiat Paproci w Google Play" if pl else "Fern Flower on Google Play"}</a></strong> {"– wersja na Androida, darmowa; dobrowolne reklamy z nagrodą." if pl else "– the free Android version, with optional rewarded ads."}</p></section>
+<p><strong><a href="{PLAY}">{"Kwiat Paproci w Google Play" if pl else "Fern Flower on Google Play"}</a></strong> {"– wersja na Androida, darmowa; dobrowolne reklamy z nagrodą." if pl else "– the free Android version, with optional rewarded ads."}</p>
+<p class="male">{"Gra jest też na <a href=\"" + ITCH_GRA + "\">itch.io</a> – w przeglądarce (też na iPhonie), na Windows i Linux oraz jako plik APK." if pl else "The game is also on <a href=\"" + ITCH_GRA + "\">itch.io</a> – in the browser (iPhone too), for Windows and Linux, and as an APK file."}</p></section>
 <section class="sekcja"><h2>{"Postacie i bossowie" if pl else "Characters and bosses"}</h2><div class="karty stwory">{"".join(f'<div class="karta stwor">{obraz(f"/img/kwiat/{k}.webp", o)}<div><h3>{o}</h3><p class="male">{d}</p></div></div>' for k, o, d in (KWIAT_POSTACIE_PL if pl else KWIAT_POSTACIE_EN))}</div>
 <p>{"Skąd się wzięła legenda o kwiecie paproci? " if pl else "Where does the fern flower legend come from? "}<a href="{u("art_kwiat-paproci-noc-kupaly", j)}">{"Kwiat paproci i Noc Kupały – legenda" if pl else "The fern flower and Kupala Night – the legend"}</a>.</p>
 <p>{"Leszy to prawdziwy stwór ze słowiańskich wierzeń – " if pl else "The Leshy is a real creature from Slavic folklore – "}<a href="{u("stwor_leszy", j)}">{"przeczytaj jego podanie" if pl else "read his legend"}</a>.</p></section>
@@ -299,7 +300,7 @@ def zbuduj(j):
 <section class="sekcja"><h2>{"Ilustracje z gry" if pl else "Illustrations from the game"}</h2>{galeria([("/img/kwiat/noc_kupaly.jpg", "Kwiat Paproci – Noc Kupały" if pl else "Fern Flower – Kupala Night"), ("/img/kwiat/biesiada.jpg", "Kwiat Paproci – biesiada w osadzie" if pl else "Fern Flower – a feast in the village")], "")}</section>
 <section class="sekcja"><h2>{"Zrzuty z gry" if pl else "Screenshots"}</h2>{galeria([(f"/img/kw_{s}_{j}.jpg", a) for s, a in t["kw_galeria"]], "Zrzuty z gry" if pl else "Screenshots")}</section>
 <section class="sekcja"><h2>{"Zagraj" if pl else "Play"}</h2><p>{html.escape(t["wsparcie"])}</p><div class="przyciski">
-<a class="btn" href="{ITCH_GRA}">▶ {"Zagraj teraz na itch.io" if pl else "Play now on itch.io"}</a><a class="btn drugi" href="{u("wsparcie", j)}">♥ {n["wsparcie"]}</a></div></section>'''
+<a class="btn" href="{PLAY}">▶ {"Pobierz z Google Play" if pl else "Get it on Google Play"}</a><a class="btn drugi" href="{u("wsparcie", j)}">♥ {n["wsparcie"]}</a></div></section>'''
     pliki[u('kwiat', j)] = strona('kwiat', j,
         'Kwiat Paproci – darmowa słowiańska gra idle | Seboklarus' if pl else 'Fern Flower – free Slavic idle game | Seboklarus',
         'Kwiat Paproci – darmowa słowiańska gra idle w przeglądarce, na Androida, Windows i Linux. Rąb zaczarowany las, odbuduj osadę, pokonaj Leszego i znajdź kwiat paproci.' if pl else
