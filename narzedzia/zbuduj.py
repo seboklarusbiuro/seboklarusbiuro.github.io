@@ -7,6 +7,7 @@ import json, os, re, html
 ADRES = 'https://seboklarusbiuro.github.io'
 WEB3FORMS = '0f99ab1b-418d-46b0-98e8-e5c37fdecfe9'  # klucz publiczny formularza (był już na stronie)
 GOOGLE = 'Zcjp9denNKvVPHLe7-bNKr_e3HJ_MmD8IqiPNc3Veao'
+PLAY = 'https://play.google.com/store/apps/details?id=com.seboklarus.kwiatpaproci'
 ITCH, ITCH_GRA, YT = 'https://seboklarusbiuro.itch.io/', 'https://seboklarusbiuro.itch.io/kwiat-paproci', '0hru9cqCuyE'
 KAWA = 'https://buycoffee.to/seboklarus'
 OKLADKA = ADRES + '/img/kwiat_okladka.jpg'
@@ -260,8 +261,8 @@ def zbuduj(j):
 <a class="btn" href="#gry">{"Odkryj gry" if pl else "Discover the games"}</a></div></section>
 <section class="sekcja" id="gry"><h2>{"Nasze gry" if pl else "Our games"}</h2><div class="karty">
 <article class="karta" id="kwiat">{obraz("/img/kwiat_okladka.jpg", kw, szer=800)}<div><span class="tag">{"Dostępna · idle" if pl else "Available · idle"}</span>
-<h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><p class="male">{"Wkrótce także w Google Play." if pl else "Coming soon to Google Play."}</p><div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a>
-<a class="btn drugi" href="{ITCH_GRA}">{"Zagraj za darmo na itch.io" if pl else "Play free on itch.io"}</a></div></div></article>
+<h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><p class="male">{"Teraz także w Google Play!" if pl else "Now also on Google Play!"}</p><div class="przyciski"><a class="btn" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a>
+<a class="btn drugi" href="{ITCH_GRA}">{"Zagraj za darmo na itch.io" if pl else "Play free on itch.io"}</a><a class="btn drugi" href="{PLAY}">Google Play</a></div></div></article>
 <article class="karta" id="mgla">{obraz("/img/mgla_start.jpg", zm + (" – zagroda dziadka we mgle, ekran startowy gry" if pl else " – grandpa's farm in the mist, the game's title screen"), szer=800)}<div><span class="tag">{"W produkcji · zagroda i wypady w mgłę" if pl else "In development · farm and trips into the mist"}</span>
 <h3>{zm}</h3><p>{"Zagroda dziadka Antoniego, dziwna mgła i stwory z dawnych legend, które zawierają z Tobą przymierza." if pl else "Grandpa Antoni's farm, a strange mist and creatures from old legends who make pacts with you."}</p>
 <div class="przyciski"><a class="btn" href="{u("mgla", j)}">{"Zapowiedź gry" if pl else "Game preview"}</a><a class="btn drugi" href="{ITCH}">{"Obserwuj na itch.io" if pl else "Follow on itch.io"}</a></div></div></article>
@@ -284,13 +285,13 @@ def zbuduj(j):
     logo = obraz(f'/img/kwiat_logo_{j}.webp', '', lazy=False, klasa='logo')
     tresc = f'''<section class="hero" aria-labelledby="h1"><div>{logo}
 <h1 id="h1">{kw}{"" if pl else " <small>(Kwiat Paproci)</small>"}</h1><p>{html.escape(t["kw_haslo"])}</p>
-<a class="btn" href="{ITCH_GRA}">▶ {"Graj za darmo na itch.io" if pl else "Play for free on itch.io"}</a>
+<div class="przyciski"><a class="btn" href="{ITCH_GRA}">▶ {"Graj za darmo na itch.io" if pl else "Play for free on itch.io"}</a><a class="btn drugi" href="{PLAY}">{"Pobierz z Google Play" if pl else "Get it on Google Play"}</a></div>
 <p class="male">{html.escape(t["kw_platformy"])}</p></div></section>
 <section class="sekcja pas"><div>{film(j)}<p class="male">{"Zwiastun uruchomi się dopiero po kliknięciu." if pl else "The trailer loads only after you click it."}</p></div>
 <div><h2>{"O co chodzi?" if pl else "What is it?"}</h2><p>{html.escape(t["kw_opis"])}</p></div></section>
 <section class="sekcja"><h2>{"Co jest w grze" if pl else "What's in the game"}</h2>{lista(t["kw_cechy"])}</section>
 <section class="sekcja"><h2>{"Platformy" if pl else "Platforms"}</h2><p>{html.escape(t["kw_platformy"])}</p><p>{"Gra jest też w katalogu" if pl else "The game is also listed on"} <a href="https://yeoulgame.com/about/ub2dda14c">Yeoul Games</a> {"(koreański portal z grami niezależnymi; przycisk „Graj” prowadzi na itch.io)." if pl else "(a Korean indie games portal; its Play button leads to itch.io)."}</p>
-<p><strong>{"Wkrótce także w Google Play" if pl else "Coming soon to Google Play"}</strong> {"– wersja na Androida przechodzi właśnie testy Google." if pl else "– the Android version is currently going through Google's testing."}</p></section>
+<p><strong><a href="{PLAY}">{"Kwiat Paproci w Google Play" if pl else "Fern Flower on Google Play"}</a></strong> {"– wersja na Androida, darmowa; dobrowolne reklamy z nagrodą." if pl else "– the free Android version, with optional rewarded ads."}</p></section>
 <section class="sekcja"><h2>{"Postacie i bossowie" if pl else "Characters and bosses"}</h2><div class="karty stwory">{"".join(f'<div class="karta stwor">{obraz(f"/img/kwiat/{k}.webp", o)}<div><h3>{o}</h3><p class="male">{d}</p></div></div>' for k, o, d in (KWIAT_POSTACIE_PL if pl else KWIAT_POSTACIE_EN))}</div>
 <p>{"Skąd się wzięła legenda o kwiecie paproci? " if pl else "Where does the fern flower legend come from? "}<a href="{u("art_kwiat-paproci-noc-kupaly", j)}">{"Kwiat paproci i Noc Kupały – legenda" if pl else "The fern flower and Kupala Night – the legend"}</a>.</p>
 <p>{"Leszy to prawdziwy stwór ze słowiańskich wierzeń – " if pl else "The Leshy is a real creature from Slavic folklore – "}<a href="{u("stwor_leszy", j)}">{"przeczytaj jego podanie" if pl else "read his legend"}</a>.</p></section>
