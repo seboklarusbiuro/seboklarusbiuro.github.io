@@ -9,6 +9,16 @@
     return;
   }
 
+  // wejście z reklamy (?utm_campaign=…) – przyciski Google Play niosą tę kampanię dalej, też na kolejnych podstronach
+  try {
+    var p = new URLSearchParams(location.search), kamp = p.get('utm_campaign');
+    if (kamp) sessionStorage.setItem('utm', 'utm_source=' + (p.get('utm_source') || 'facebook') + '&utm_campaign=' + kamp);
+    var utm = sessionStorage.getItem('utm');
+    if (utm) document.querySelectorAll('a[data-play]').forEach(function (a) {
+      a.href = a.href.replace(/&referrer=.*$/, '') + '&referrer=' + encodeURIComponent(utm);
+    });
+  } catch (e) {}
+
   // przełącznik języka zachowuje ?ref=… (źródło wejścia dla GoatCounter)
   if (location.search) document.querySelectorAll('a[hreflang]').forEach(function (a) { a.href = a.getAttribute('href') + location.search; });
 
