@@ -1,5 +1,19 @@
 [
  {
+  "data": "2026-12-22",
+  "link": "prywatnosc",
+  "pl": {
+   "tytul": "Kwiat Paproci: dzieci bez reklam",
+   "tekst": "Od wersji 2.7.8 na Androida gracze poniżej 16 lat nie zobaczą żadnych reklam, a nagrody dostaną od razu. Zaktualizowałem też politykę prywatności.",
+   "link": "Polityka prywatności"
+  },
+  "en": {
+   "tytul": "Fern Flower: no ads for children",
+   "tekst": "From Android version 2.7.8, players under 16 will see no ads at all and get their rewards right away. The privacy policy has been updated too.",
+   "link": "Privacy policy"
+  }
+ },
+ {
   "data": "2026-12-17",
   "link": "kwiat",
   "pl": {
