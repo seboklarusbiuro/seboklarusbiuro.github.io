@@ -1,5 +1,47 @@
 [
  {
+  "data": "2026-12-24",
+  "link": "kwiat",
+  "pl": {
+   "tytul": "Od 1 stycznia: Noworoczna Zamieć w Kwiecie Paproci",
+   "tekst": "Nowe święto w grze potrwa od 1 do 28 stycznia. Co robić: zbieraj Sople, które wypadają z drzew, głazów i krzaków. Co 25 ściętych drzew w lesie pojawia się nowy boss, Zamieć – masz 40 sekund, żeby go pokonać. Po co: Sople wymienisz w świątecznym sklepie na żołędzie albo kwiat paproci. 1 stycznia są też fajerwerki i podwójne Sople. Dlaczego nowe święto: Szczodre Gody kończą się teraz 31 grudnia, więc styczeń dostał własną przygodę. Zamieć włączy się sama – wystarczy wersja 2.7.7 lub nowsza z Google Play. Wersji na itch.io jeszcze nie zaktualizowałem.",
+   "link": "O grze"
+  },
+  "en": {
+   "tytul": "From 1 January: New Year Blizzard in Fern Flower",
+   "tekst": "A new in-game festival runs from 1 to 28 January. What to do: collect Icicles that drop from trees, boulders and bushes. Every 25 trees you chop in the forest, a new boss appears, the Blizzard – you have 40 seconds to defeat it. What for: spend Icicles in the festival shop on acorns or a fern flower. On 1 January there are also fireworks and double Icicles. Why a new festival: Winter Gody now ends on 31 December, so January gets an adventure of its own. The Blizzard starts by itself – you just need version 2.7.7 or newer from Google Play. The itch.io version has not been updated yet.",
+   "link": "About the game"
+  }
+ },
+ {
+  "data": "2026-12-24",
+  "link": "kwiat",
+  "pl": {
+   "tytul": "Szczodre Gody i kalendarz adwentowy",
+   "tekst": "Do 31 grudnia trwają w grze Szczodre Gody: zbierasz pierniki, walczysz z Lodowym Lichem i zdobywasz świąteczne karty. W wersji z Google Play jest też kalendarz adwentowy z 24 okienkami. Znajdziesz go w oknie Godów, a w środku są pierniki, żołędzie, odłamki kart i kwiaty paproci. Dziś, w Wigilię, otwiera się ostatnie okienko, a w nim cała świąteczna karta – trzeba ją odebrać jeszcze dzisiaj. Śnieg pada teraz także w kamieniołomie, a 31 grudnia fajerwerki zobaczysz w każdym miejscu gry. Wesołych Świąt!",
+   "link": "O grze"
+  },
+  "en": {
+   "tytul": "Winter Gody and the Advent calendar",
+   "tekst": "Winter Gody runs in the game until 31 December: collect gingerbread, fight the Ice Likho and win festive cards. The Google Play version also has an Advent calendar with 24 doors. You'll find it in the Gody window, with gingerbread, acorns, card shards and fern flowers inside. Today, on Christmas Eve, the last door opens with a whole festive card – be sure to collect it today. Snow now falls in the quarry too, and on 31 December you'll see fireworks everywhere in the game. Merry Christmas!",
+   "link": "About the game"
+  }
+ },
+ {
+  "data": "2026-12-24",
+  "link": "kwiat",
+  "pl": {
+   "tytul": "Kwiat Paproci na Androidzie: co się zmieniło od wersji 2.6.8 do 2.7.8",
+   "tekst": "Nowe bonusy: raz dziennie darmowy prezent (drewno, żołędzie, a czasem odłamek karty), co pół godziny wóz drewna, wóz kamienia i garść żołędzi, a co godzinę odłamek karty. Po pokonaniu dużego bossa można też podwoić łup. Po co: żeby krótka wizyta w grze też coś dawała. Prezent dnia jest bez reklamy, pozostałe bonusy są za obejrzenie reklamy – zawsze dobrowolnie, a gracze poniżej 16 lat dostają je bez reklam. Poprawki: wybrany styl narzędzia nie wraca już do zwykłego po ponownym włączeniu gry, a cel pierwszego rozdziału nie chowa się pod liśćmi. Te dwa błędy zgłoszono mi w mailu – dziękuję i proszę o więcej!",
+   "link": "O grze"
+  },
+  "en": {
+   "tytul": "Fern Flower on Android: what changed from version 2.6.8 to 2.7.8",
+   "tekst": "New bonuses: a free gift once a day (wood, acorns and sometimes a card shard), a wood wagon, a stone wagon and a handful of acorns every half hour, and a card shard every hour. After beating a big boss you can also double the loot. What for: so that even a short visit gives you something. The daily gift needs no ad; the other bonuses are for watching one – always optional, and players under 16 get them without ads. Fixes: your chosen tool style no longer resets when you restart the game, and the goal of the first chapter is no longer hidden under the leaves. Both bugs were reported to me by email – thank you, and please keep them coming!",
+   "link": "About the game"
+  }
+ },
+ {
   "data": "2026-12-22",
   "link": "prywatnosc",
   "pl": {
