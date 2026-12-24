@@ -42,6 +42,20 @@
   }
  },
  {
+  "data": "2026-12-24",
+  "link": "wsparcie",
+  "pl": {
+   "tytul": "Łatwiej postawić mi kawę",
+   "tekst": "Na górze strony głównej jest teraz przycisk „Wesprzyj twórcę”, który prowadzi prosto do buycoffee.to. Gry są darmowe i takie zostaną – wsparcie jest całkowicie dobrowolne i pomaga robić kolejne.",
+   "link": "Wsparcie"
+  },
+  "en": {
+   "tytul": "An easier way to buy me a coffee",
+   "tekst": "There is now a “Support the creator” button at the top of the home page that takes you straight to buycoffee.to. The games are free and will stay free – support is completely optional and helps me make more of them.",
+   "link": "Support"
+  }
+ },
+ {
   "data": "2026-12-22",
   "link": "prywatnosc",
   "pl": {

@@ -265,7 +265,7 @@ def zbuduj(j):
 <span class="tag">{"Niezależne gry z Polski" if pl else "Independent games from Poland"}</span>
 <h1 id="h1">{"Gry z duszą słowiańską" if pl else "Games with a Slavic soul"}</h1>
 <p>{"Dawne wierzenia, tajemnicze światy i własne historie – gry robione po godzinach przez tatę z Polski." if pl else "Old beliefs, mysterious worlds and our own stories – games made after hours by a dad from Poland."}</p>
-<a class="btn" href="#gry">{"Odkryj gry" if pl else "Discover the games"}</a></div></section>
+<div class="przyciski"><a class="btn" href="#gry">{"Odkryj gry" if pl else "Discover the games"}</a><a class="btn drugi" href="{KAWA}">☕ {"Wesprzyj twórcę" if pl else "Support the creator"}</a></div></div></section>
 <section class="sekcja" id="gry"><h2>{"Nasze gry" if pl else "Our games"}</h2><div class="karty">
 <article class="karta" id="kwiat">{obraz("/img/kwiat_okladka.jpg", kw, szer=800)}<div><span class="tag">{"Dostępna · idle" if pl else "Available · idle"}</span>
 <h3>{kw}</h3><p>{html.escape(t["kw_haslo"])}</p><p class="male">{"Teraz także w Google Play!" if pl else "Now also on Google Play!"}</p><div class="przyciski"><a class="btn" href="{play}" data-play>▶ {"Pobierz z Google Play" if pl else "Get it on Google Play"}</a><a class="btn drugi" href="{u("kwiat", j)}">{"Poznaj grę" if pl else "About the game"}</a></div>
